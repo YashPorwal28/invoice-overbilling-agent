@@ -1,0 +1,247 @@
+@import "tailwindcss";
+
+/* A working paper on ledger stock: column rules, double-ruled totals, one red pencil. */
+@theme {
+  --color-*: initial;
+  --color-ground: #e9eeea;
+  --color-sheet: #f8faf8;
+  --color-ink: #141a17;
+  --color-soft: #48534e;
+  --color-rule: #b4c2ba;
+  --color-red: #a62019;
+  --color-green: #14573a;
+  --color-mark: #f1e6a6;
+
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2.25rem;
+}
+
+@layer base {
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+  h1 {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  h2 {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-ink);
+    padding-bottom: 0.25rem;
+    margin-bottom: 0.75rem;
+  }
+  h3 {
+    font-weight: 600;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: 1px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+  input,
+  select,
+  textarea {
+    background: var(--color-sheet);
+    border: 1px solid #6d7b74;
+    border-radius: 2px;
+    padding: 0.35rem 0.5rem;
+    min-height: 2.25rem;
+    font-size: var(--text-base);
+  }
+  summary {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.25rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 2px;
+    background: var(--color-sheet);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .button:hover {
+    background: #fff;
+  }
+  .button-primary,
+  .button-primary:hover {
+    background: var(--color-ink);
+    color: var(--color-sheet);
+  }
+  .button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .ledger {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--color-sheet);
+    font-size: var(--text-sm);
+  }
+  .ledger th,
+  .ledger td {
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .ledger th + th,
+  .ledger th + td,
+  .ledger td + td {
+    border-left: 1px solid var(--color-rule);
+  }
+  .ledger thead th {
+    font-family: var(--font-condensed);
+    font-weight: 600;
+    border-bottom: 1px solid var(--color-ink);
+    vertical-align: bottom;
+  }
+  .ledger tbody th {
+    font-weight: 500;
+  }
+  .ledger .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ledger tfoot td,
+  .ledger tfoot th,
+  .ledger .total > * {
+    border-top: 1px solid var(--color-ink);
+    border-bottom: 3px double var(--color-ink);
+    font-weight: 600;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .id {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* On narrow screens each row of a stacked table becomes a labelled list. */
+@media (max-width: 767px) {
+  .stack thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .stack,
+  .stack tbody,
+  .stack tfoot {
+    display: block;
+  }
+  .stack tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    border-bottom: 1px solid var(--color-ink);
+    padding: 0.35rem 0;
+  }
+  .stack tbody th,
+  .stack tbody td,
+  .stack tfoot th,
+  .stack tfoot td {
+    display: block;
+    border: 0;
+    padding: 0.2rem 0.6rem;
+    text-align: left;
+    white-space: normal;
+  }
+  .stack :has(> details) {
+    grid-column: 1 / -1;
+  }
+  .stack [data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--color-soft);
+    font: 400 var(--text-sm) var(--font-sans);
+  }
+  .stack [data-empty] {
+    display: none;
+  }
+
+  /* The queue needs no labels for most fields: each invoice reads as a short entry. */
+  .stack.trace tr {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .stack.queue tbody tr {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "invoice status"
+      "supplier date"
+      "total over"
+      "decision decision"
+      "errors errors";
+  }
+  .queue [data-col]::before {
+    content: none;
+  }
+  .queue [data-col="over"]::before {
+    content: "Overbilled";
+    display: inline;
+    margin-right: 0.5rem;
+  }
+  .queue [data-col="invoice"] { grid-area: invoice; }
+  .queue [data-col="status"] { grid-area: status; text-align: right; }
+  .queue [data-col="supplier"] { grid-area: supplier; }
+  .queue [data-col="date"] { grid-area: date; text-align: right; }
+  .queue [data-col="total"] { grid-area: total; text-align: left; }
+  .queue [data-col="over"] { grid-area: over; text-align: right; }
+  .queue [data-col="decision"] { grid-area: decision; }
+  .queue [data-col="errors"] { grid-area: errors; }
+}
+
+/* The working of a finding: label and expression share a line when there is no room for three columns. */
+@media (max-width: 479px) {
+  .stack-sum tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .stack-sum td,
+  .stack-sum th {
+    border: 0;
+  }
+  .stack-sum td:nth-child(2):not(:last-child) {
+    grid-row: 2;
+    text-align: left;
+    padding-top: 0;
+  }
+  .stack-sum .total > * {
+    border-bottom: 3px double var(--color-ink);
+  }
+}
