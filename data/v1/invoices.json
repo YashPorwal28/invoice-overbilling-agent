@@ -1,0 +1,902 @@
+[
+ {
+  "id": "INV-0001",
+  "pdf": "invoices/INV-0001.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0002",
+  "pdf": "invoices/INV-0002.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0003",
+  "pdf": "invoices/INV-0003.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0004",
+  "pdf": "invoices/INV-0004.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0005",
+  "pdf": "invoices/INV-0005.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0006",
+  "pdf": "invoices/INV-0006.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0007",
+  "pdf": "invoices/INV-0007.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0008",
+  "pdf": "invoices/INV-0008.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0009",
+  "pdf": "invoices/INV-0009.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0010",
+  "pdf": "invoices/INV-0010.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0011",
+  "pdf": "invoices/INV-0011.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0012",
+  "pdf": "invoices/INV-0012.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0013",
+  "pdf": "invoices/INV-0013.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0014",
+  "pdf": "invoices/INV-0014.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0015",
+  "pdf": "invoices/INV-0015.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0016",
+  "pdf": "invoices/INV-0016.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0017",
+  "pdf": "invoices/INV-0017.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0018",
+  "pdf": "invoices/INV-0018.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0019",
+  "pdf": "invoices/INV-0019.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0020",
+  "pdf": "invoices/INV-0020.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0021",
+  "pdf": "invoices/INV-0021.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0022",
+  "pdf": "invoices/INV-0022.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0023",
+  "pdf": "invoices/INV-0023.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0024",
+  "pdf": "invoices/INV-0024.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0025",
+  "pdf": "invoices/INV-0025.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0026",
+  "pdf": "invoices/INV-0026.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0027",
+  "pdf": "invoices/INV-0027.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0028",
+  "pdf": "invoices/INV-0028.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0029",
+  "pdf": "invoices/INV-0029.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0030",
+  "pdf": "invoices/INV-0030.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0031",
+  "pdf": "invoices/INV-0031.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0032",
+  "pdf": "invoices/INV-0032.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0033",
+  "pdf": "invoices/INV-0033.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0034",
+  "pdf": "invoices/INV-0034.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0035",
+  "pdf": "invoices/INV-0035.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0036",
+  "pdf": "invoices/INV-0036.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0037",
+  "pdf": "invoices/INV-0037.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0038",
+  "pdf": "invoices/INV-0038.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0039",
+  "pdf": "invoices/INV-0039.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0040",
+  "pdf": "invoices/INV-0040.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0041",
+  "pdf": "invoices/INV-0041.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0042",
+  "pdf": "invoices/INV-0042.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0043",
+  "pdf": "invoices/INV-0043.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0044",
+  "pdf": "invoices/INV-0044.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0045",
+  "pdf": "invoices/INV-0045.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0046",
+  "pdf": "invoices/INV-0046.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0047",
+  "pdf": "invoices/INV-0047.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0048",
+  "pdf": "invoices/INV-0048.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0049",
+  "pdf": "invoices/INV-0049.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0050",
+  "pdf": "invoices/INV-0050.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0051",
+  "pdf": "invoices/INV-0051.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0052",
+  "pdf": "invoices/INV-0052.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0053",
+  "pdf": "invoices/INV-0053.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0054",
+  "pdf": "invoices/INV-0054.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0055",
+  "pdf": "invoices/INV-0055.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0056",
+  "pdf": "invoices/INV-0056.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0057",
+  "pdf": "invoices/INV-0057.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0058",
+  "pdf": "invoices/INV-0058.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0059",
+  "pdf": "invoices/INV-0059.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0060",
+  "pdf": "invoices/INV-0060.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0061",
+  "pdf": "invoices/INV-0061.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0062",
+  "pdf": "invoices/INV-0062.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0063",
+  "pdf": "invoices/INV-0063.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0064",
+  "pdf": "invoices/INV-0064.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0065",
+  "pdf": "invoices/INV-0065.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0066",
+  "pdf": "invoices/INV-0066.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0067",
+  "pdf": "invoices/INV-0067.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0068",
+  "pdf": "invoices/INV-0068.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0069",
+  "pdf": "invoices/INV-0069.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0070",
+  "pdf": "invoices/INV-0070.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0071",
+  "pdf": "invoices/INV-0071.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0072",
+  "pdf": "invoices/INV-0072.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0073",
+  "pdf": "invoices/INV-0073.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0074",
+  "pdf": "invoices/INV-0074.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0075",
+  "pdf": "invoices/INV-0075.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0076",
+  "pdf": "invoices/INV-0076.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0077",
+  "pdf": "invoices/INV-0077.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0078",
+  "pdf": "invoices/INV-0078.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0079",
+  "pdf": "invoices/INV-0079.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0080",
+  "pdf": "invoices/INV-0080.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0081",
+  "pdf": "invoices/INV-0081.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0082",
+  "pdf": "invoices/INV-0082.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0083",
+  "pdf": "invoices/INV-0083.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0084",
+  "pdf": "invoices/INV-0084.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0085",
+  "pdf": "invoices/INV-0085.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0086",
+  "pdf": "invoices/INV-0086.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0087",
+  "pdf": "invoices/INV-0087.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0088",
+  "pdf": "invoices/INV-0088.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0089",
+  "pdf": "invoices/INV-0089.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0090",
+  "pdf": "invoices/INV-0090.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0091",
+  "pdf": "invoices/INV-0091.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0092",
+  "pdf": "invoices/INV-0092.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0093",
+  "pdf": "invoices/INV-0093.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0094",
+  "pdf": "invoices/INV-0094.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0095",
+  "pdf": "invoices/INV-0095.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0096",
+  "pdf": "invoices/INV-0096.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0097",
+  "pdf": "invoices/INV-0097.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0098",
+  "pdf": "invoices/INV-0098.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0099",
+  "pdf": "invoices/INV-0099.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0100",
+  "pdf": "invoices/INV-0100.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0101",
+  "pdf": "invoices/INV-0101.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0102",
+  "pdf": "invoices/INV-0102.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0103",
+  "pdf": "invoices/INV-0103.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0104",
+  "pdf": "invoices/INV-0104.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0105",
+  "pdf": "invoices/INV-0105.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0106",
+  "pdf": "invoices/INV-0106.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0107",
+  "pdf": "invoices/INV-0107.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0108",
+  "pdf": "invoices/INV-0108.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0109",
+  "pdf": "invoices/INV-0109.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0110",
+  "pdf": "invoices/INV-0110.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0111",
+  "pdf": "invoices/INV-0111.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0112",
+  "pdf": "invoices/INV-0112.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0113",
+  "pdf": "invoices/INV-0113.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0114",
+  "pdf": "invoices/INV-0114.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0115",
+  "pdf": "invoices/INV-0115.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0116",
+  "pdf": "invoices/INV-0116.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0117",
+  "pdf": "invoices/INV-0117.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0118",
+  "pdf": "invoices/INV-0118.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0119",
+  "pdf": "invoices/INV-0119.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0120",
+  "pdf": "invoices/INV-0120.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0121",
+  "pdf": "invoices/INV-0121.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0122",
+  "pdf": "invoices/INV-0122.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0123",
+  "pdf": "invoices/INV-0123.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0124",
+  "pdf": "invoices/INV-0124.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0125",
+  "pdf": "invoices/INV-0125.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0126",
+  "pdf": "invoices/INV-0126.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0127",
+  "pdf": "invoices/INV-0127.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0128",
+  "pdf": "invoices/INV-0128.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0129",
+  "pdf": "invoices/INV-0129.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0130",
+  "pdf": "invoices/INV-0130.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0131",
+  "pdf": "invoices/INV-0131.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0132",
+  "pdf": "invoices/INV-0132.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0133",
+  "pdf": "invoices/INV-0133.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0134",
+  "pdf": "invoices/INV-0134.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0135",
+  "pdf": "invoices/INV-0135.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0136",
+  "pdf": "invoices/INV-0136.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0137",
+  "pdf": "invoices/INV-0137.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0138",
+  "pdf": "invoices/INV-0138.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0139",
+  "pdf": "invoices/INV-0139.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0140",
+  "pdf": "invoices/INV-0140.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0141",
+  "pdf": "invoices/INV-0141.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0142",
+  "pdf": "invoices/INV-0142.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0143",
+  "pdf": "invoices/INV-0143.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0144",
+  "pdf": "invoices/INV-0144.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0145",
+  "pdf": "invoices/INV-0145.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0146",
+  "pdf": "invoices/INV-0146.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0147",
+  "pdf": "invoices/INV-0147.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0148",
+  "pdf": "invoices/INV-0148.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0149",
+  "pdf": "invoices/INV-0149.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0150",
+  "pdf": "invoices/INV-0150.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0151",
+  "pdf": "invoices/INV-0151.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0152",
+  "pdf": "invoices/INV-0152.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0153",
+  "pdf": "invoices/INV-0153.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0154",
+  "pdf": "invoices/INV-0154.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0155",
+  "pdf": "invoices/INV-0155.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0156",
+  "pdf": "invoices/INV-0156.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0157",
+  "pdf": "invoices/INV-0157.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0158",
+  "pdf": "invoices/INV-0158.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0159",
+  "pdf": "invoices/INV-0159.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0160",
+  "pdf": "invoices/INV-0160.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0161",
+  "pdf": "invoices/INV-0161.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0162",
+  "pdf": "invoices/INV-0162.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0163",
+  "pdf": "invoices/INV-0163.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0164",
+  "pdf": "invoices/INV-0164.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0165",
+  "pdf": "invoices/INV-0165.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0166",
+  "pdf": "invoices/INV-0166.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0167",
+  "pdf": "invoices/INV-0167.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0168",
+  "pdf": "invoices/INV-0168.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0169",
+  "pdf": "invoices/INV-0169.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0170",
+  "pdf": "invoices/INV-0170.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0171",
+  "pdf": "invoices/INV-0171.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0172",
+  "pdf": "invoices/INV-0172.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0173",
+  "pdf": "invoices/INV-0173.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0174",
+  "pdf": "invoices/INV-0174.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0175",
+  "pdf": "invoices/INV-0175.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0176",
+  "pdf": "invoices/INV-0176.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0177",
+  "pdf": "invoices/INV-0177.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0178",
+  "pdf": "invoices/INV-0178.pdf",
+  "split": "heldout"
+ },
+ {
+  "id": "INV-0179",
+  "pdf": "invoices/INV-0179.pdf",
+  "split": "dev"
+ },
+ {
+  "id": "INV-0180",
+  "pdf": "invoices/INV-0180.pdf",
+  "split": "heldout"
+ }
+]
