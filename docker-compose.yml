@@ -1,0 +1,22 @@
+name: overbilling
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: overbilling
+      POSTGRES_PASSWORD: overbilling
+      POSTGRES_DB: overbilling
+    ports:
+      - "127.0.0.1:5541:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U overbilling -d overbilling"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+
+volumes:
+  db:
