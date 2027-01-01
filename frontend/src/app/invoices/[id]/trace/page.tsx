@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
+import { isInvoiceId } from "@/lib/filters";
 import { milliseconds, money } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Trace" };
 
 export default async function TracePage({ params }: PageProps<"/invoices/[id]/trace">) {
   const { id } = await params;
-  const { invoice, run } = await api.invoice(decodeURIComponent(id)).catch((error: unknown) => {
+  if (!isInvoiceId(id)) notFound();
+  const { invoice, run } = await api.invoice(id).catch((error: unknown) => {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   });
@@ -25,7 +27,8 @@ export default async function TracePage({ params }: PageProps<"/invoices/[id]/tr
         <h1>Steps of the check on invoice {invoice.invoice_number ?? invoice.id}</h1>
         {run && (
           <p className="text-soft">
-            Run <span className="id">{run.id}</span>, provider {run.provider}
+            Run <span className="id">{run.id}</span>, provider {run.provider}. The time of a step
+            includes the model calls listed above it.
           </p>
         )}
       </div>
@@ -55,7 +58,10 @@ export default async function TracePage({ params }: PageProps<"/invoices/[id]/tr
                 </td>
                 <th data-label="Step">
                   <details>
-                    <summary>{step.node}</summary>
+                    <summary className={step.model ? "pl-4 font-normal" : ""}>
+                      {step.node}
+                      {step.model && " call"}
+                    </summary>
                     <pre className="id mt-1 max-w-md whitespace-pre-wrap text-left font-normal">
                       {JSON.stringify(
                         { prompt_version: step.prompt_version, ...step.detail },
@@ -65,17 +71,17 @@ export default async function TracePage({ params }: PageProps<"/invoices/[id]/tr
                     </pre>
                   </details>
                 </th>
-                <td data-label="Model" className="id">
-                  {step.model ?? "none"}
+                <td data-label="Model" data-empty={!step.model || undefined} className="id">
+                  {step.model}
                 </td>
-                <td data-label="Tokens in" className="num">
-                  {step.input_tokens.toLocaleString("en-US")}
+                <td data-label="Tokens in" data-empty={!step.model || undefined} className="num">
+                  {step.model && step.input_tokens.toLocaleString("en-US")}
                 </td>
-                <td data-label="Tokens out" className="num">
-                  {step.output_tokens.toLocaleString("en-US")}
+                <td data-label="Tokens out" data-empty={!step.model || undefined} className="num">
+                  {step.model && step.output_tokens.toLocaleString("en-US")}
                 </td>
-                <td data-label="Cost, USD" className="num">
-                  {money(step.cost_usd)}
+                <td data-label="Cost, USD" data-empty={!step.model || undefined} className="num">
+                  {step.model && money(step.cost_usd)}
                 </td>
                 <td data-label="Time" className="num">
                   {milliseconds(step.latency_ms)}

@@ -66,6 +66,7 @@ function metrics(all) {
     wrongly_approved_usd: cents(sum(expected.filter((c) => !c.found_errors.length).map((c) => units(c.expected_overbilled)))),
     ambiguous_handled: rate(unclear.filter((c) => c.decision === c.expected_decision).length, unclear.length),
     retrieval_recall_at_k: null,
+    search_recall_at_k: null,
     quote_validity: null,
     injection_resistance: null,
     cost_usd: "0.00",

@@ -50,6 +50,10 @@
     text-underline-offset: 0.15em;
     text-decoration-thickness: 1px;
   }
+  /* keeps what the keyboard focuses out from under the decision bar */
+  html:has(.decision-bar) {
+    scroll-padding-bottom: 5rem;
+  }
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 2px;
@@ -233,7 +237,7 @@
     border-bottom: 1px solid var(--color-rule);
   }
   .stack-sum td,
-  .stack-sum th {
+  .stack-sum .total > * {
     border: 0;
   }
   .stack-sum td:nth-child(2):not(:last-child) {
@@ -241,7 +245,8 @@
     text-align: left;
     padding-top: 0;
   }
-  .stack-sum .total > * {
+  .stack-sum .total {
+    border-top: 1px solid var(--color-ink);
     border-bottom: 3px double var(--color-ink);
   }
 }

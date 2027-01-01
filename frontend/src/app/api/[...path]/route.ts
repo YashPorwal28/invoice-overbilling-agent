@@ -1,4 +1,4 @@
-import { apiPath, sameOrigin } from "@/lib/proxy";
+import { apiPath, readLimited, sameOrigin } from "@/lib/proxy";
 
 const REQUEST_HEADERS = ["content-type", "idempotency-key", "accept"];
 const RESPONSE_HEADERS = ["content-type", "content-disposition", "cache-control"];
@@ -13,13 +13,20 @@ async function forward(request: Request, context: RouteContext<"/api/[...path]">
     if (value) headers.set(name, value);
   }
 
-  let body: ArrayBuffer | undefined;
+  let body: Uint8Array<ArrayBuffer> | undefined;
   if (request.method === "POST") {
     if (!sameOrigin(request.headers.get("origin"), request.headers.get("host"))) {
       return Response.json({ detail: "Cross-origin request refused." }, { status: 403 });
     }
     headers.set("authorization", `Bearer ${process.env.API_TOKEN ?? ""}`);
-    body = await request.arrayBuffer();
+    const read = await readLimited(request);
+    if (!read) {
+      return Response.json(
+        { detail: "The request is too large. Files can be up to 5 MB." },
+        { status: 413 },
+      );
+    }
+    body = read;
   }
 
   const target = (process.env.API_URL ?? "http://127.0.0.1:8101") + path;

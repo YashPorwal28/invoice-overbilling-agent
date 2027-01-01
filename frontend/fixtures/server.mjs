@@ -61,12 +61,13 @@ function complete(record) {
   if (doc.id === "inv-0001") {
     run.investigation = {
       summary: "Checked the delivery record for the gasket kits and searched the contract for any pallet charge.",
+      code_notes: [],
       steps: [
         { tool: "get_deliveries", arguments: { purchase_order_id: "PO-7731" }, result_excerpt: "DEL-5512, 12 Mar 2026: VLV-220 x 500, GSK-014 x 200. Carrier note: \"one pallet of kits held back\"." },
         { tool: "search_contract", arguments: { query: "pallet handling charge" }, result_excerpt: "CON-1001#6.2 No handling, packing, administration or other charge may be added..." },
       ],
       proposed_po: null,
-      stop_reason: "enough_evidence",
+      stop_reason: "finished",
     };
   }
   if (decision === "dispute") {

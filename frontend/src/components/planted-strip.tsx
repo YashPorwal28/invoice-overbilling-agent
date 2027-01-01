@@ -5,6 +5,7 @@ import type { Planted, Run } from "@/lib/types";
 
 export function PlantedStrip({ planted, run }: { planted: Planted; run: Run | null }) {
   const findings = run?.assessment?.findings;
+  const correctedOrder = run?.investigation?.proposed_po;
   return (
     <section className="border-2 border-dashed border-ink bg-sheet p-4">
       <p className="font-semibold">
@@ -31,7 +32,13 @@ export function PlantedStrip({ planted, run }: { planted: Planted; run: Run | nu
               {run?.status === "failed" ? "The check failed." : "The check has not finished."}
             </dd>
           )}
-          {findings?.length === 0 && <dd className="py-1">Nothing was found.</dd>}
+          {findings?.length === 0 && (
+            <dd className="py-1">
+              {run?.decision === "insufficient_evidence"
+                ? "The check reached no conclusion."
+                : "Nothing was found."}
+            </dd>
+          )}
           {findings?.map((finding, index) => (
             <dd key={index} className="num flex flex-wrap justify-between gap-x-4 py-1">
               <span>
@@ -42,6 +49,11 @@ export function PlantedStrip({ planted, run }: { planted: Planted; run: Run | nu
           ))}
         </div>
       </dl>
+      {correctedOrder && (
+        <p className="mt-2 text-sm">
+          The order number on the copy was corrected to {correctedOrder} before the calculation.
+        </p>
+      )}
     </section>
   );
 }

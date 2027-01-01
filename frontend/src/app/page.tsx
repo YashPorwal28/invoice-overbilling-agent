@@ -4,8 +4,9 @@ import { QueueFilters } from "@/components/queue-filters";
 import { DecisionText, StatusText } from "@/components/status";
 import { Upload } from "@/components/upload";
 import { api } from "@/lib/api";
+import { queueFilters } from "@/lib/filters";
 import { date, isPositive, money } from "@/lib/format";
-import { ERROR_TYPE, STATUS } from "@/lib/labels";
+import { ERROR_TYPE, ORIGIN, STATUS } from "@/lib/labels";
 import type { InvoiceRow, InvoiceStatus } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Invoices" };
@@ -13,16 +14,7 @@ export const metadata: Metadata = { title: "Invoices" };
 const PAGE_SIZE = 50;
 
 export default async function Queue({ searchParams }: PageProps<"/">) {
-  const params = await searchParams;
-  const param = (name: string) => (typeof params[name] === "string" ? params[name] : "");
-  const values = {
-    status: param("status"),
-    decision: param("decision"),
-    supplier: param("supplier"),
-    error_type: param("error_type"),
-    q: param("q"),
-  };
-  const offset = Math.max(0, Number.parseInt(param("offset"), 10) || 0);
+  const { values, offset } = queueFilters(await searchParams);
 
   const filters = new URLSearchParams(Object.entries(values).filter(([, value]) => value));
   const query = new URLSearchParams(filters);
@@ -122,7 +114,9 @@ function InvoiceTable({ items }: { items: InvoiceRow[] }) {
       </thead>
       <tbody>
         {items.map((row) => {
-          const over = row.overbilled !== null && isPositive(row.overbilled);
+          // Without a conclusion, a zero would read as "nothing wrong".
+          const amount = row.decision === "insufficient_evidence" ? null : row.overbilled;
+          const over = amount !== null && isPositive(amount);
           return (
             <tr key={row.id}>
               <th data-col="invoice" data-label="Invoice">
@@ -130,11 +124,12 @@ function InvoiceTable({ items }: { items: InvoiceRow[] }) {
                   <Link href={`/invoices/${encodeURIComponent(row.id)}`}>
                     {row.invoice_number ?? <span className="id">{row.id}</span>}
                   </Link>
-                  {row.origin === "broken" && <span className="block text-soft">Test copy</span>}
-                  {row.origin === "upload" && <span className="block text-soft">Uploaded</span>}
+                  {ORIGIN[row.origin] && (
+                    <span className="block text-soft">{ORIGIN[row.origin]}</span>
+                  )}
                 </span>
               </th>
-              <td data-col="supplier" data-label="Supplier">{row.supplier?.name ?? "Not read yet"}</td>
+              <td data-col="supplier" data-label="Supplier">{row.supplier?.name ?? (row.run_id ? "Not read" : "Not read yet")}</td>
               <td data-col="date" data-label="Date" data-empty={!row.invoice_date || undefined} className="whitespace-nowrap">
                 {row.invoice_date && date(row.invoice_date)}
               </td>
@@ -146,15 +141,18 @@ function InvoiceTable({ items }: { items: InvoiceRow[] }) {
                   <>
                     <span className="text-soft md:hidden">Recommended: </span>
                     <DecisionText decision={row.decision} />
+                    {row.provider === "scripted" && (
+                      <span className="block text-soft">scripted demo</span>
+                    )}
                   </>
                 )}
               </td>
               <td
                 data-col="over" data-label="Overbilled"
-                data-empty={row.overbilled === null || undefined}
+                data-empty={amount === null || undefined}
                 className={`num ${over ? "font-semibold text-red" : "text-soft"}`}
               >
-                {row.overbilled !== null && money(row.overbilled)}
+                {amount !== null && money(amount)}
               </td>
               <td data-col="errors" data-label="Errors" data-empty={!row.error_types.length || undefined}>
                 {row.error_types.map((type) => ERROR_TYPE[type]).join(", ")}

@@ -2,46 +2,35 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { date, money } from "@/lib/format";
 import { api } from "@/lib/api";
+import { evalCommand, isScripted, latestReports } from "@/lib/evals";
 import { DECISION, ERROR_TYPE, SPLIT, VARIANT } from "@/lib/labels";
 import { METRICS } from "@/lib/metrics";
-import type { EvalCase, EvalReport, EvalSummary, Variant } from "@/lib/types";
+import type { EvalCase, EvalReport, Variant } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Evaluation results" };
 
-const COMMAND: Record<Variant, string> = {
-  baseline: "uv run overbilling eval --variant baseline",
-  single_prompt: "uv run overbilling eval --variant single_prompt --max-cost-usd 5",
-  agent: "uv run overbilling eval --variant agent --max-cost-usd 5",
-};
-
-// The rules-only baseline calls no model, so the provider setting says nothing about it.
-const isPipelineCheck = (report: EvalSummary) =>
-  report.variant !== "baseline" && report.provider === "scripted";
-
 export default async function Evals({ searchParams }: PageProps<"/evals">) {
   const { report: reportId } = await searchParams;
-  const summaries = (await api.evals()).toSorted((a, b) => b.date.localeCompare(a.date));
-  // The newest report for each variant and split, with scripted runs kept apart.
-  const latest = new Map<string, EvalSummary>();
-  for (const summary of summaries) {
-    const key = `${summary.variant}/${summary.split}/${isPipelineCheck(summary)}`;
-    if (!latest.has(key)) latest.set(key, summary);
-  }
-  const reports = await Promise.all([...latest.values()].map((s) => api.evalReport(s.id)));
+  const summaries = await api.evals();
+  const reports = await Promise.all(latestReports(summaries).map((s) => api.evalReport(s.id)));
   const models = reports.filter((r) => !isScripted(r));
-  const checks = reports.filter(isScripted);
-  const chosen =
-    typeof reportId === "string" && summaries.some((s) => s.id === reportId)
-      ? await api.evalReport(reportId)
-      : null;
+  // The single prompt needs a model, so only the agent has a scripted run worth showing.
+  const checks = reports.filter((r) => isScripted(r) && r.variant === "agent");
+  const chosen = summaries.some((s) => s.id === reportId && s.split !== "heldout")
+    ? await api.evalReport(reportId as string)
+    : null;
 
   return (
     <div className="space-y-10">
       <div>
         <h1>Evaluation results</h1>
-        <p className="max-w-prose">
+        <p className="mt-2 max-w-prose">
           Each variant is scored against the planted errors in the synthetic dataset. The held-out
           split uses contract wordings and layouts that the development split does not.
+        </p>
+        <p className="mt-2 max-w-prose">
+          Held-out invoices are kept for measurement, so their cases are not listed here and they
+          are not in the invoice queue.
         </p>
       </div>
 
@@ -60,15 +49,15 @@ export default async function Evals({ searchParams }: PageProps<"/evals">) {
         <section className="border-2 border-dashed border-ink p-4">
           <h2>Pipeline checks with the scripted provider</h2>
           <p className="mb-4 max-w-prose">
-            These runs replace the language model with canned rules. They show that the pipeline
-            works end to end. They are not a measure of model quality.
+            These runs replace the language model with canned rules. They exercise the pipeline
+            without a model and are not a measure of model quality.
           </p>
           {(["dev", "heldout"] as const)
             .filter((split) => checks.some((r) => r.dataset.split === split))
             .map((split) => (
               <div key={split} className="mb-6 last:mb-0">
                 <h3 className="mb-2">{SPLIT[split]}</h3>
-                <Comparison split={split} variants={["single_prompt", "agent"]} reports={checks} />
+                <Comparison split={split} variants={["agent"]} reports={checks} />
               </div>
             ))}
         </section>
@@ -77,10 +66,6 @@ export default async function Evals({ searchParams }: PageProps<"/evals">) {
       {chosen && <Cases report={chosen} />}
     </div>
   );
-}
-
-function isScripted(report: EvalReport) {
-  return report.variant !== "baseline" && report.provider === "scripted";
 }
 
 function Comparison({
@@ -98,7 +83,7 @@ function Comparison({
   }));
   return (
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`Metrics, ${SPLIT[split]}`}>
-      <table className="ledger min-w-[40rem] table-fixed">
+      <table className={`ledger table-fixed ${variants.length > 1 ? "min-w-[40rem]" : "max-w-3xl"}`}>
         <thead>
           <tr>
             <th className="w-36 sm:w-64">Metric</th>
@@ -121,24 +106,41 @@ function Comparison({
                     </span>
                     <span className="block">
                       Commit <span className="id">{report.commit.slice(0, 10)}</span>
-                      {report.dirty && " with uncommitted changes"}
+                      {report.dirty && " (uncommitted changes)"}
                     </span>
                     <span className="block">{date(report.created_at)}</span>
+                    {report.models.strong && (
+                      <span className="block">
+                        Models <span className="id">{modelNames(report)}</span>
+                      </span>
+                    )}
+                    {report.models.cache !== undefined && (
+                      <span className="block">
+                        {report.models.cache
+                          ? "Cache on: earlier model answers could be reused"
+                          : "Cache off: no earlier answers reused"}
+                      </span>
+                    )}
+                    {!!report.crashed && (
+                      <span className="block font-semibold">
+                        {report.crashed} crashed the checker and count as wrong
+                      </span>
+                    )}
                     {!report.complete && (
                       <span className="block font-semibold">
                         Incomplete: {report.stop_reason ?? "stopped early"}
                       </span>
                     )}
-                    <Link href={`/evals?report=${encodeURIComponent(report.id)}#cases`}>
-                      Show cases
-                    </Link>
+                    {split !== "heldout" && (
+                      <Link href={`/evals?report=${encodeURIComponent(report.id)}#cases`}>
+                        Show cases
+                      </Link>
+                    )}
                   </>
                 ) : (
                   <>
                     <span className="font-semibold">Not run yet</span>
-                    <code className="id mt-1 block">
-                      {COMMAND[variant]} --split {split}
-                    </code>
+                    <code className="id mt-1 block">{evalCommand(variant, split)}</code>
                   </>
                 )}
               </td>
@@ -164,8 +166,17 @@ function Comparison({
   );
 }
 
+const modelNames = ({ models }: EvalReport) =>
+  [...new Set([models.cheap, models.strong, models.embedding].filter(Boolean))].join(", ");
+
 const errorList = (errors: EvalCase["found_errors"]) =>
-  errors.map((e) => ERROR_TYPE[typeof e === "string" ? e : e.error_type]).join(", ") || "None";
+  errors
+    .map((e) => {
+      const where = e.line_no === null ? "whole invoice" : `line ${e.line_no}`;
+      const amount = e.overbilled === undefined ? "" : `, ${money(e.overbilled)}`;
+      return `${ERROR_TYPE[e.error_type]} (${where}${amount})`;
+    })
+    .join("; ") || "None";
 
 function Cases({ report }: { report: EvalReport }) {
   return (

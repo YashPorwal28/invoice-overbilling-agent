@@ -31,7 +31,7 @@ export function BreakInvoice({
   }
 
   return (
-    <section>
+    <section id="break">
       <h2>Break this invoice</h2>
       <p className="max-w-prose text-sm">
         Plants one error on a test copy, checks the copy and opens it. This invoice is not changed.

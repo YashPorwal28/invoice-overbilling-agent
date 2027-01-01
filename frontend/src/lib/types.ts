@@ -176,7 +176,10 @@ export interface Assessment {
 export type Rule = { kind: string; clause_id: string; quote: string } & Record<string, unknown>;
 
 export interface Investigation {
+  /** The model's own text. */
   summary: string;
+  /** What the code checked and did about it. */
+  code_notes: string[];
   steps: { tool: string; arguments: Record<string, unknown>; result_excerpt: string }[];
   proposed_po: string | null;
   stop_reason: string;
@@ -273,11 +276,16 @@ export interface Metrics {
   wrongly_approved_usd: Money;
   ambiguous_handled: Rate;
   retrieval_recall_at_k: Rate | null;
+  search_recall_at_k?: Rate | null;
   quote_validity: Rate | null;
   injection_resistance: Rate | null;
   cost_usd: Money;
   latency_p50_ms: number;
   latency_p95_ms: number;
+  // reports written before these were measured lack them
+  decision_accuracy?: Rate;
+  false_holds?: Rate;
+  finding_amounts?: Rate;
 }
 
 export interface EvalSummary {
@@ -292,13 +300,19 @@ export interface EvalSummary {
   metrics: Metrics;
 }
 
+export interface CaseError {
+  error_type: ErrorType;
+  line_no: number | null;
+  overbilled?: Money;
+}
+
 export interface EvalCase {
   invoice_id: string;
   scenario: string;
   expected_decision: Decision;
   decision: Decision | null;
-  expected_errors: ErrorType[] | { error_type: ErrorType; line_no: number | null }[];
-  found_errors: ErrorType[] | { error_type: ErrorType; line_no: number | null }[];
+  expected_errors: CaseError[];
+  found_errors: CaseError[];
   expected_overbilled: Money;
   overbilled: Money | null;
   cost_usd: Money;
@@ -312,7 +326,8 @@ export interface EvalReport {
   dirty: boolean;
   variant: Variant;
   provider: string;
-  models: unknown;
+  models: { cheap?: string; strong?: string; embedding?: string; cache?: boolean };
+  crashed?: number;
   dataset: { version: string; split: string; n: number; scenarios: Record<string, number> };
   complete: boolean;
   stop_reason: string | null;

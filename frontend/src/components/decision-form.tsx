@@ -2,10 +2,16 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, submissionKey } from "@/lib/api";
 import { dateTime } from "@/lib/format";
 import { REVIEW_ACTION } from "@/lib/labels";
-import type { ReviewAction, ReviewRequest, Run } from "@/lib/types";
+import type { Decision, ReviewAction, ReviewRequest, Run } from "@/lib/types";
+
+const ACCEPT: Record<Decision, string> = {
+  approve: "Accept and approve",
+  dispute: "Accept and dispute",
+  insufficient_evidence: "Accept and put on hold",
+};
 
 export function DecisionForm({ run }: { run: Run }) {
   const router = useRouter();
@@ -21,7 +27,7 @@ export function DecisionForm({ run }: { run: Run }) {
   if (run.review) {
     const { review } = run;
     return (
-      <section>
+      <section id="decision">
         <h2>Decision</h2>
         <p>
           <strong>{review.reviewer}</strong> {REVIEW_ACTION[review.action]} on{" "}
@@ -50,7 +56,7 @@ export function DecisionForm({ run }: { run: Run }) {
       return;
     }
     if (action === "edit" && !disputeText.trim()) {
-      setError("Write the dispute text before sending it.");
+      setError("Write the dispute text first.");
       return;
     }
     const request: ReviewRequest = {
@@ -60,7 +66,7 @@ export function DecisionForm({ run }: { run: Run }) {
       ...(action === "edit" && { dispute_text: disputeText }),
     };
     const body = JSON.stringify(request);
-    if (submission.current.body !== body) submission.current = { body, key: crypto.randomUUID() };
+    if (submission.current.body !== body) submission.current = { body, key: submissionKey() };
 
     setPending(true);
     setError("");
@@ -81,13 +87,14 @@ export function DecisionForm({ run }: { run: Run }) {
   }
 
   return (
-    <section>
+    <section id="decision">
       <h2>Your decision</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="flex flex-col gap-1">
           Your name (required)
           <input
             id="reviewer"
+            className="scroll-mt-20"
             autoComplete="name"
             value={reviewer}
             onChange={(e) => setReviewer(e.target.value)}
@@ -101,8 +108,8 @@ export function DecisionForm({ run }: { run: Run }) {
 
       {editing && (
         <label className="mt-3 flex flex-col gap-1">
-          Dispute text to send
-          <textarea rows={10} value={disputeText} onChange={(e) => setDisputeText(e.target.value)} />
+          Dispute text
+          <textarea autoFocus rows={10} value={disputeText} onChange={(e) => setDisputeText(e.target.value)} />
         </label>
       )}
 
@@ -110,7 +117,7 @@ export function DecisionForm({ run }: { run: Run }) {
         {editing ? (
           <>
             <button className="button button-primary" disabled={pending} onClick={() => submit("edit")}>
-              Send for dispute
+              Dispute with this text
             </button>
             <button className="button" disabled={pending} onClick={() => setEditing(false)}>
               Cancel editing
@@ -123,10 +130,10 @@ export function DecisionForm({ run }: { run: Run }) {
               disabled={pending}
               onClick={() => submit("approve")}
             >
-              Accept recommendation
+              {ACCEPT[run.decision ?? "insufficient_evidence"]}
             </button>
             <button className="button" disabled={pending} onClick={() => setEditing(true)}>
-              Edit dispute and send for dispute
+              {run.dispute_draft ? "Edit letter and dispute" : "Write a dispute"}
             </button>
             <button className="button" disabled={pending} onClick={() => submit("reject")}>
               Reject recommendation
@@ -135,7 +142,8 @@ export function DecisionForm({ run }: { run: Run }) {
         )}
       </div>
       <p className="mt-2 text-sm text-soft">
-        Rejecting puts the invoice on hold to be handled by hand. No decision here makes a payment.
+        Rejecting puts the invoice on hold to be handled by hand. No decision here sends a message
+        or makes a payment.
       </p>
       {pending && <p role="status">Recording your decision…</p>}
       {error && (

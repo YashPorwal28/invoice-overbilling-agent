@@ -1,7 +1,6 @@
-"use client";
-
 import Form from "next/form";
 import Link from "next/link";
+import { SEARCH_LENGTH } from "@/lib/filters";
 import { DECISION, ERROR_TYPE } from "@/lib/labels";
 import type { Supplier } from "@/lib/types";
 
@@ -19,20 +18,22 @@ export function QueueFilters({ suppliers, values }: Props) {
   const filtered = Object.values(values).some(Boolean);
 
   return (
-    <Form action="/" className="flex flex-wrap items-end gap-3">
+    <Form action="/" className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
       {values.status && <input type="hidden" name="status" value={values.status} />}
-      <label className="flex w-full flex-col gap-1 sm:w-64">
+      <label className="col-span-2 flex flex-col gap-1 sm:w-64">
         Search
-        <input type="search" name="q" defaultValue={values.q} placeholder="Invoice no. or supplier" />
+        <input
+          type="search"
+          name="q"
+          maxLength={SEARCH_LENGTH}
+          defaultValue={values.q}
+          placeholder="Invoice no. or supplier"
+        />
       </label>
       {selects.map(({ name, label, options }) => (
-        <label key={name} className="flex w-full flex-col gap-1 sm:w-48">
+        <label key={name} className="flex min-w-0 flex-col gap-1 sm:w-48">
           {label}
-          <select
-            name={name}
-            defaultValue={values[name]}
-            onChange={(event) => event.currentTarget.form?.requestSubmit()}
-          >
+          <select name={name} defaultValue={values[name]}>
             <option value="">All</option>
             {options.map(([value, text]) => (
               <option key={value} value={value}>
@@ -42,7 +43,7 @@ export function QueueFilters({ suppliers, values }: Props) {
           </select>
         </label>
       ))}
-      <button className="button">Search</button>
+      <button className="button">Apply</button>
       {filtered && (
         <Link href="/" className="py-1.5">
           Clear filters

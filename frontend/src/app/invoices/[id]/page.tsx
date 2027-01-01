@@ -7,13 +7,16 @@ import { PlantedStrip } from "@/components/planted-strip";
 import { ReviewWorkspace } from "@/components/review-workspace";
 import { StatusText } from "@/components/status";
 import { api, ApiError } from "@/lib/api";
+import { isInvoiceId } from "@/lib/filters";
 import { date } from "@/lib/format";
+import { ORIGIN } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Review" };
 
 export default async function InvoicePage({ params }: PageProps<"/invoices/[id]">) {
   const { id } = await params;
-  const detail = await api.invoice(decodeURIComponent(id)).catch((error: unknown) => {
+  if (!isInvoiceId(id)) notFound();
+  const detail = await api.invoice(id).catch((error: unknown) => {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
   });
@@ -32,12 +35,13 @@ export default async function InvoicePage({ params }: PageProps<"/invoices/[id]"
         <div className="mt-1 flex flex-wrap items-baseline gap-x-5 gap-y-1">
           <h1>Invoice {invoice.invoice_number ?? <span className="id">{invoice.id}</span>}</h1>
           <StatusText status={invoice.status} />
+          {ORIGIN[invoice.origin] && <span className="text-soft">{ORIGIN[invoice.origin]}</span>}
         </div>
         <p className="text-soft">
           {[
             invoice.supplier?.name,
             invoice.invoice_date && date(invoice.invoice_date),
-            detail.extracted?.po_reference && `Order ${detail.extracted.po_reference}`,
+            detail.extracted?.po_reference && `cites order ${detail.extracted.po_reference}`,
           ]
             .filter(Boolean)
             .join(", ")}
@@ -47,6 +51,11 @@ export default async function InvoicePage({ params }: PageProps<"/invoices/[id]"
             <Link href={`/invoices/${encodeURIComponent(invoice.id)}/trace`}>
               Steps, cost and timing of this check
             </Link>
+            {breakable.error_types.length > 0 && (
+              <a href="#break" className="ml-4">
+                Break this invoice
+              </a>
+            )}
           </p>
         )}
       </div>

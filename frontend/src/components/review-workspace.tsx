@@ -6,7 +6,7 @@ import { DecisionForm } from "./decision-form";
 import { PageImages } from "./page-images";
 import { CheckButton, RunPoller } from "./run-controls";
 import { decimal, isPositive, money } from "@/lib/format";
-import { DECISION, ERROR_TYPE, onLine } from "@/lib/labels";
+import { DECISION, earlyStop, ERROR_TYPE, onLine, openQuestionLabel, REVIEW_ACTION } from "@/lib/labels";
 import type { Finding, Invoice, InvoiceDetail, Run } from "@/lib/types";
 
 export function ReviewWorkspace({ detail }: { detail: InvoiceDetail }) {
@@ -15,6 +15,9 @@ export function ReviewWorkspace({ detail }: { detail: InvoiceDetail }) {
   const [selected, setSelected] = useState(0);
   const disputed = findings.flatMap((f) => (f.line_no === null ? [] : [f.line_no]));
 
+  // The order the check used, when it is not the one printed on the invoice.
+  const otherOrder = run?.investigation?.proposed_po;
+
   function selectLine(lineNo: number) {
     const index = findings.findIndex((f) => f.line_no === lineNo);
     if (index < 0) return;
@@ -22,13 +25,31 @@ export function ReviewWorkspace({ detail }: { detail: InvoiceDetail }) {
     document.getElementById(`finding-${index}`)?.scrollIntoView({ block: "nearest" });
   }
 
+  function selectFinding(index: number) {
+    setSelected(index);
+    // Bring the line into view inside the invoice panel without moving the page.
+    const box = document.getElementById(`box-${findings[index].line_no}`);
+    const panel = document.getElementById("invoice-pages");
+    if (!box || !panel || panel.scrollHeight <= panel.clientHeight) return;
+    const offset = box.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+    panel.scrollBy({ top: offset - panel.clientHeight / 3 });
+  }
+
   return (
-    <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-rows-[auto_1fr]">
+    <div className="grid items-start gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,min(47%,calc((100vh-5rem)*0.707)))_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
       <div className="lg:col-start-2 lg:row-start-1">
-        <Summary invoiceId={invoice.id} run={run} currency={invoice.currency} />
+        <Summary
+          invoiceId={invoice.id}
+          run={run}
+          currency={invoice.currency}
+          citedOrder={extracted?.po_reference ?? null}
+        />
       </div>
 
-      <div className="lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto">
+      <div
+        id="invoice-pages"
+        className="lg:sticky lg:top-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto"
+      >
         <PageImages
           detail={detail}
           disputed={disputed}
@@ -52,7 +73,7 @@ export function ReviewWorkspace({ detail }: { detail: InvoiceDetail }) {
                       run={run}
                       invoice={extracted}
                       selected={index === selected}
-                      onSelect={() => setSelected(index)}
+                      onSelect={() => selectFinding(index)}
                     />
                   ))}
                 </ol>
@@ -61,16 +82,32 @@ export function ReviewWorkspace({ detail }: { detail: InvoiceDetail }) {
             <OpenQuestions run={run} />
           </>
         )}
-        {run?.investigation && <InvestigationSteps investigation={run.investigation} />}
-        {run?.dispute_draft && (
+        {run?.investigation && (
+          <InvestigationSteps investigation={run.investigation} provider={run.provider} />
+        )}
+        {run?.dispute_draft && run.review?.action !== "edit" && (
           <section>
-            <h2>Dispute letter</h2>
+            <h2>{run.review?.action === "approve" ? "Dispute letter" : "Draft dispute letter"}</h2>
             <p className="max-w-prose whitespace-pre-wrap border border-rule bg-sheet p-4">
               {run.dispute_draft}
             </p>
           </section>
         )}
-        {run && <DecisionForm run={run} />}
+        {run?.status === "awaiting_review" && findings.length > 0 && run.assessment && (
+          <p className="decision-bar sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border border-ink bg-sheet px-3 py-2">
+            <span>
+              <strong>{run.decision && DECISION[run.decision]}</strong>
+              <span className="num ml-3 font-semibold text-red">
+                {invoice.currency} {money(run.assessment.overbilled)}
+              </span>{" "}
+              overbilled
+              {otherOrder && <span className="ml-3 font-semibold">Confirm order {otherOrder}</span>}
+            </span>
+            <a href="#reviewer">Go to decision</a>
+          </p>
+        )}
+        {/* Mounted once the run has ended, so that the letter starts from its draft. */}
+        {run && run.status !== "running" && <DecisionForm key={run.id} run={run} />}
       </div>
     </div>
   );
@@ -80,10 +117,12 @@ function Summary({
   invoiceId,
   run,
   currency,
+  citedOrder,
 }: {
   invoiceId: string;
   run: Run | null;
   currency: string;
+  citedOrder: string | null;
 }) {
   if (!run) {
     return (
@@ -98,42 +137,68 @@ function Summary({
     return (
       <div className="space-y-3">
         <p className="font-semibold">The check did not finish.</p>
-        {run.error && <p className="id">{run.error}</p>}
+        {run.error && <p>{run.error}</p>}
         <CheckButton invoiceId={invoiceId} label="Check again" />
       </div>
     );
   }
 
-  const { assessment, decision } = run;
-  const over = isPositive(assessment.overbilled);
+  const { assessment, decision, review } = run;
+  const unknown = decision === "insufficient_evidence";
+  const otherOrder = run.investigation?.proposed_po;
   return (
     <section aria-label="Result">
       <p className="text-soft">Recommendation</p>
       <p className={`text-xl font-semibold ${decision === "approve" ? "text-green" : ""}`}>
         {DECISION[decision]}
       </p>
+      {review && (
+        <p className="mt-1">
+          {review.reviewer} {REVIEW_ACTION[review.action]}. <a href="#decision">See the decision</a>
+        </p>
+      )}
+      {otherOrder && (
+        <p className="mt-3 border-2 border-ink bg-mark p-3">
+          <strong>Checked against order {otherOrder}</strong>,{" "}
+          {citedOrder ? `not ${citedOrder} as printed on the invoice` : "which the invoice does not cite"}
+          . Confirm that this is the right order before you decide.
+        </p>
+      )}
       <table className="ledger num mt-3">
         <tbody>
-          <tr>
-            <th>Billed, before tax</th>
-            <td className="num">{money(assessment.billed)}</td>
-          </tr>
-          <tr>
-            <th>Allowed, before tax</th>
-            <td className="num text-green">{money(assessment.expected)}</td>
-          </tr>
+          {isPositive(assessment.billed) && (
+            <tr>
+              <th>Billed, before tax</th>
+              <td className="num">{money(assessment.billed)}</td>
+            </tr>
+          )}
+          {!unknown && (
+            <tr>
+              <th>Allowed, before tax</th>
+              <td className="num text-green">{money(assessment.expected)}</td>
+            </tr>
+          )}
           <tr className="total">
             <th>Overbilled, {currency}</th>
-            <td className={`num text-2xl leading-tight ${over ? "text-red" : ""}`}>
-              {money(assessment.overbilled)}
-            </td>
+            {unknown ? (
+              <td className="num">Not determined</td>
+            ) : (
+              <td
+                className={`num text-2xl leading-tight ${isPositive(assessment.overbilled) ? "text-red" : ""}`}
+              >
+                {money(assessment.overbilled)}
+              </td>
+            )}
           </tr>
         </tbody>
       </table>
-      {decision === "insufficient_evidence" && (
+      {decision === "approve" && (
+        <p className="mt-2">Nothing is billed above what the contract and records allow.</p>
+      )}
+      {unknown && (
         <p className="mt-2">
-          The check could not reach a conclusion. See the open questions; an amount of zero does not
-          mean the invoice is correct.
+          The check could not reach a conclusion. Settle the open questions before this invoice is
+          paid.
         </p>
       )}
       {run.provider === "scripted" && (
@@ -160,6 +225,7 @@ function FindingEntry({
 }) {
   const clause = finding.clause_id ? run.clauses[finding.clause_id] : undefined;
   const line = invoice?.lines.find((l) => l.line_no === finding.line_no);
+  const last = finding.calculation.at(-1);
   return (
     <li
       id={id}
@@ -188,25 +254,22 @@ function FindingEntry({
       <table className="ledger stack-sum mt-3">
         <caption className="sr-only">Calculation</caption>
         <tbody>
-          {finding.calculation.map((step, index) => (
+          {finding.calculation.slice(0, -1).map((step, index) => (
             <tr key={index}>
               <td>{step.label}</td>
               <td className="num text-soft">{step.expression}</td>
               <td className="num">{decimal(step.result)}</td>
             </tr>
           ))}
-        </tbody>
-        <tbody className="border-t border-ink">
-          <tr>
-            <th colSpan={2}>Billed</th>
-            <td className="num">{money(finding.billed)}</td>
-          </tr>
-          <tr>
-            <th colSpan={2}>Less allowed</th>
-            <td className="num text-green">{money(finding.expected)}</td>
-          </tr>
+          {/* The last step of every calculation arrives at the overbilled amount. */}
           <tr className="total">
-            <th colSpan={2}>Overbilled</th>
+            <th>
+              Overbilled
+              {last && last.label !== "Overbilled" && (
+                <span className="block font-normal text-soft">{last.label}</span>
+              )}
+            </th>
+            <td className="num font-normal text-soft">{last?.expression}</td>
             <td className="num text-red">{money(finding.overbilled)}</td>
           </tr>
         </tbody>
@@ -239,9 +302,10 @@ function OpenQuestions({ run }: { run: Run }) {
           const clause = question.clause_id ? run.clauses[question.clause_id] : undefined;
           return (
             <li key={index}>
-              <p>
-                <span className="font-semibold">{onLine(question.line_no)}.</span> {question.detail}
+              <p className="font-semibold">
+                {openQuestionLabel(question.code)}, {onLine(question.line_no).toLowerCase()}
               </p>
+              <p>{question.detail}</p>
               {clause && <ClauseText clause={clause} quote={null} />}
             </li>
           );
@@ -251,11 +315,36 @@ function OpenQuestions({ run }: { run: Run }) {
   );
 }
 
-function InvestigationSteps({ investigation }: { investigation: NonNullable<Run["investigation"]> }) {
+function InvestigationSteps({
+  investigation,
+  provider,
+}: {
+  investigation: NonNullable<Run["investigation"]>;
+  provider: string;
+}) {
   return (
     <section>
       <h2>Investigation steps</h2>
-      <p className="max-w-prose">{investigation.summary}</p>
+      {investigation.summary && (
+        <>
+          <h3 className="text-sm text-soft">
+            {provider === "scripted"
+              ? "Summary from the scripted demo provider"
+              : "Summary, in the model's words"}
+          </h3>
+          <p className="max-w-prose whitespace-pre-wrap">{investigation.summary}</p>
+        </>
+      )}
+      {investigation.code_notes.length > 0 && (
+        <>
+          <h3 className="mt-3 text-sm text-soft">Notes added by the code</h3>
+          <ul className="max-w-prose">
+            {investigation.code_notes.map((note, index) => (
+              <li key={index}>{note}</li>
+            ))}
+          </ul>
+        </>
+      )}
       <ol className="mt-3 list-decimal space-y-2 pl-6">
         {investigation.steps.map((step, index) => (
           <li key={index}>
@@ -271,10 +360,11 @@ function InvestigationSteps({ investigation }: { investigation: NonNullable<Run[
           </li>
         ))}
       </ol>
-      <p className="mt-2 text-sm text-soft">
-        Stopped: {investigation.stop_reason.replaceAll("_", " ")}.
-        {investigation.proposed_po && ` Proposed order: ${investigation.proposed_po}.`}
-      </p>
+      {investigation.stop_reason !== "finished" && (
+        <p className="mt-2 font-medium">
+          The investigation stopped early: {earlyStop(investigation.stop_reason)}.
+        </p>
+      )}
     </section>
   );
 }

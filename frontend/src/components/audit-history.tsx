@@ -20,7 +20,7 @@ export function AuditHistory({ entries }: { entries: AuditEntry[] }) {
           <tbody>
             {entries.map((entry) => (
               <tr key={entry.id}>
-                <td data-label="When" className="num whitespace-nowrap">
+                <td data-label="When" className="whitespace-nowrap tabular-nums">
                   {dateTime(entry.created_at)}
                 </td>
                 <td data-label="Who">{entry.actor}</td>

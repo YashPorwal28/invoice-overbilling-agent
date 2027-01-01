@@ -41,6 +41,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 const id = encodeURIComponent;
 
+// not crypto.randomUUID, which exists only on https and localhost
+export const submissionKey = () =>
+  Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+
 const postJson = (body: unknown, headers: Record<string, string> = {}): RequestInit => ({
   method: "POST",
   headers: { "Content-Type": "application/json", ...headers },
