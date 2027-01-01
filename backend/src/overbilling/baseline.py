@@ -6,11 +6,13 @@ from decimal import Decimal
 from overbilling.clause_patterns import read_clause
 from overbilling.engine import CaseFile, assess, decide, normalise_name
 from overbilling.invoice_pdf import ParsedInvoice
+from overbilling.matching import replacement_order
 from overbilling.models import (
     Assessment,
     Clause,
     Decision,
     Delivery,
+    ErrorType,
     Invoice,
     OpenQuestion,
     PastInvoice,
@@ -25,7 +27,8 @@ def match_supplier(name: str, suppliers: dict[str, str]) -> str | None:
 
 
 def normalise_reference(reference: str) -> str:
-    bare = re.sub(r"[\s#.\u2010-\u2015-]", "", reference.upper())
+    # the same characters records.get_purchase_order ignores
+    bare = re.sub(r"[^A-Z0-9]", "", reference.upper())
     return bare.removeprefix("PO")
 
 
@@ -47,11 +50,18 @@ def case_for(
         ),
         None,
     )
-    return CaseFile(
-        order=order,
-        deliveries=[d for d in deliveries if order and d.purchase_order_id == order.id],
-        past_invoices=[p for p in past_invoices if p.supplier_id == supplier_id],
-    )
+    own_orders = [o for o in orders if o.supplier_id == supplier_id]
+    past = [p for p in past_invoices if p.supplier_id == supplier_id]
+
+    def case(order: PurchaseOrder | None) -> CaseFile:
+        received = [d for d in deliveries if order and d.purchase_order_id == order.id]
+        return CaseFile(order=order, deliveries=received, past_invoices=past)
+
+    # no contract terms are needed to see that an invoice repeats another
+    findings = assess(invoice, [], {}, case(order)).findings
+    duplicate = any(f.error_type is ErrorType.DUPLICATE_INVOICE for f in findings)
+    other = replacement_order(invoice, order, duplicate, own_orders, deliveries, past)
+    return case(next((o for o in own_orders if o.id == other), order))
 
 
 def check(

@@ -36,9 +36,13 @@ def search_clauses(
     as_of: date,
     k: int = 6,
     lapsed: bool = False,
+    vectors: bool = True,
 ) -> list[ScoredClause]:
-    """Clauses of documents in force on as_of, or with lapsed=True of documents ended before it."""
-    fused = _fused(conn, supplier_id, contract_id, query, as_of, lapsed)
+    """Clauses of documents in force on as_of, or with lapsed=True of documents ended before it.
+
+    vectors=False searches by words only and calls no embedding model.
+    """
+    fused = _fused(conn, supplier_id, contract_id, query, as_of, lapsed, vectors)
     return _rerank(query, fused)[:k]
 
 
@@ -65,6 +69,7 @@ def _fused(
     query: str,
     as_of: date,
     lapsed: bool,
+    vectors: bool,
 ) -> list[ScoredClause]:
     dates: LiteralString = (
         "d.effective_to < %(as_of)s"
@@ -83,8 +88,6 @@ def _fused(
         "contract": contract_id,
         "as_of": as_of,
         "query": query,
-        "vector": str(embed([query])[0]),
-        "model": embedding_model(),
         "candidates": CANDIDATES,
     }
     by_vector: LiteralString = f"""{matching}
@@ -101,10 +104,14 @@ def _fused(
         ORDER BY ts_rank(c.search, {any_word}) DESC, c.id
         LIMIT %(candidates)s
     """
+    statements = [by_text]
+    if vectors:
+        params |= {"vector": str(embed([query])[0]), "model": embedding_model()}
+        statements.insert(0, by_vector)
     clauses: dict[str, Clause] = {}
     scores: dict[str, float] = {}
     with conn.cursor(row_factory=dict_row) as cursor:
-        for statement in (by_vector, by_text):
+        for statement in statements:
             for rank, row in enumerate(cursor.execute(statement, params).fetchall(), start=1):
                 clause = Clause.model_validate(row)
                 clauses[clause.id] = clause

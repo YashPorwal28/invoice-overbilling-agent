@@ -34,7 +34,63 @@ from overbilling.models import (
 
 CENT = Decimal("0.01")
 ZERO = Decimal("0.00")
-FREIGHT_WORDS = re.compile(r"\b(freight|shipping|delivery|carriage)\b", re.IGNORECASE)
+# The words that make a fee freight, shared with the invoice and clause readers.
+FREIGHT_WORDS = {
+    "freight",
+    "shipping",
+    "delivery",
+    "carriage",
+    "haulage",
+    "transport",
+    "transportation",
+    "postage",
+    "courier",
+}
+# A description made of anything else as well is some other fee.
+FREIGHT_FILLERS = {
+    "charge",
+    "charges",
+    "fee",
+    "cost",
+    "costs",
+    "to",
+    "site",
+    "standard",
+    "express",
+    "and",
+    "packing",
+    "handling",
+}
+# dates and references that follow a fee's name without changing which fee it is
+MONTHS = {
+    "january",
+    "february",
+    "march",
+    "april",
+    "may",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+    "jan",
+    "feb",
+    "mar",
+    "apr",
+    "jun",
+    "jul",
+    "aug",
+    "sep",
+    "sept",
+    "oct",
+    "nov",
+    "dec",
+}
+REFERENCE_WORDS = {"po", "ref", "order", "no", "number", "for"}
+GENERIC_FEE_WORDS = {"fee", "charge", "charges", "surcharge", "levy", "at", "of", "the"}
+DISCOUNT_WORDING = re.compile(r"discount|rebate|allowance|\d ?%|per ?cent", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -67,6 +123,22 @@ def normalise_name(name: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", name.lower()))
 
 
+def _naming_words(description: str) -> set[str]:
+    words = {w for w in normalise_name(description).split() if not any(c.isdigit() for c in w)}
+    return words - MONTHS - REFERENCE_WORDS
+
+
+def fee_key(name: str) -> str:
+    """What tells one fee from another, so "Fuel charge" and "Fuel surcharge (3%)" match."""
+    words = _naming_words(name) - GENERIC_FEE_WORDS
+    return " ".join(sorted(words)) or normalise_name(name)
+
+
+def is_freight(description: str) -> bool:
+    words = _naming_words(description)
+    return bool(words & FREIGHT_WORDS) and words <= FREIGHT_WORDS | FREIGHT_FILLERS
+
+
 def slot(rule: Rule) -> tuple[str, str | None]:
     """The term a rule sets. An ambiguous rule with no SKU touches every SKU."""
     match rule:
@@ -75,7 +147,7 @@ def slot(rule: Rule) -> tuple[str, str | None]:
         case Cap():
             return "cap", rule.sku
         case Surcharge():
-            return "surcharge", normalise_name(rule.name)
+            return "surcharge", fee_key(rule.name)
         case AmbiguousTerm():
             return rule.affects, rule.sku
         case _:
@@ -90,6 +162,11 @@ def _in_force(clause: Clause, on: date) -> bool:
 
 def _value(rule: Rule) -> dict[str, Any]:
     return rule.model_dump(exclude={"clause_id", "quote", "name"})
+
+
+def _continuing(reason: str) -> str:
+    """Lower-cases an opening word, leaving codes and initials alone."""
+    return reason[0].lower() + reason[1:] if reason[1:2].islower() else reason
 
 
 class _Terms:
@@ -152,7 +229,7 @@ class _Terms:
         winners = [rule for rule in clear if self.amendment(rule) == top]
         # An unnamed surcharge ambiguity does not unsettle a fee its own document spells out.
         floor = top + 1 if kind == "surcharge" and winners else top
-        label = kind if key is None else f"{kind} for {key}"
+        label = f"{kind} term" if key is None else f"{kind} term for {key}"
         for rule in vague:
             if self.amendment(rule) >= floor:
                 self.questions.append(
@@ -160,7 +237,7 @@ class _Terms:
                         code="ambiguous_term",
                         line_no=line_no,
                         clause_id=rule.clause_id,
-                        detail=f"The {label} term is ambiguous: {rule.reason}",
+                        detail=f"The {label} is ambiguous: {_continuing(rule.reason)}",
                     )
                 )
                 return None, True
@@ -175,6 +252,12 @@ class _Terms:
             )
             return None, True
         return (winners[0] if winners else None), False
+
+    def names_surcharge(self, key: str) -> bool:
+        return any(
+            isinstance(rule, Surcharge) and self.current(rule) and slot(rule)[1] == key
+            for rule in self.rules
+        )
 
     def old_prices(self, sku: str, winner: Rule) -> set[Decimal]:
         """Prices for a SKU from lapsed or superseded rules."""
@@ -215,6 +298,16 @@ def _price_error(
 
 def _step(label: str, expression: str, result: Decimal) -> CalculationStep:
     return CalculationStep(label=label, expression=expression, result=result)
+
+
+def _remaining(label: str, start: Decimal, used: list[Decimal]) -> CalculationStep:
+    """What is left of an allowance, never below zero."""
+    left = start - sum(used, Decimal(0))
+    # credit lines give quantity back
+    parts = str(start) + "".join(f" {'-' if x > 0 else '+'} {abs(x)}" for x in used if x)
+    if left < 0:
+        return _step(f"{label}, nothing remains", parts, Decimal(0))
+    return _step(label, parts, left)
 
 
 class _Line:
@@ -280,7 +373,11 @@ def _check_goods(
     for line in lines:
         billed_quantity[line.sku] += line.quantity
     taken: defaultdict[str, Decimal] = defaultdict(Decimal)
+    for line in lines:
+        if line.sku and line.quantity < 0:
+            taken[line.sku] += line.quantity
     charged: defaultdict[str, Decimal] = defaultdict(Decimal)
+    listed = {line.sku for line in order.lines}
     owed = ZERO
 
     for line in lines:
@@ -297,14 +394,25 @@ def _check_goods(
             owed += checked.owed
             continue
 
-        delivered = [x.quantity for d in deliveries for x in d.lines if x.sku == sku]
+        received = [x.quantity for d in deliveries for x in d.lines if x.sku == sku]
         before = [x.quantity for p in earlier for x in p.lines if x.sku == sku]
-        available = max(sum(delivered, Decimal(0)) - sum(before, Decimal(0)), Decimal(0))
-        if deliveries:
-            tier_quantity = min(billed_quantity[sku], available)
-            accepted = max(min(line.quantity, available - taken[sku]), Decimal(0))
+        delivered, billed_before = sum(received, Decimal(0)), sum(before, Decimal(0))
+        available = max(delivered - billed_before, Decimal(0))
+        tier_quantity, accepted = billed_quantity[sku], line.quantity
+        if sku not in listed:
+            # more likely the wrong order number than goods that never arrived
+            questions.append(
+                OpenQuestion(
+                    code="item_not_on_order",
+                    line_no=line.line_no,
+                    detail=f"{sku} is not on purchase order {order.id}.",
+                )
+            )
+        elif deliveries:
+            tier_quantity = min(tier_quantity, available)
+            if line.quantity > 0:
+                accepted = max(min(line.quantity, available - taken[sku]), Decimal(0))
         else:
-            tier_quantity, accepted = billed_quantity[sku], line.quantity
             questions.append(
                 OpenQuestion(
                     code="no_delivery_record",
@@ -345,15 +453,12 @@ def _check_goods(
         records = [order.id]
         records += [d.id for d in deliveries if any(x.sku == sku for x in d.lines)]
         records += [p.id for p in earlier if any(x.sku == sku for x in p.lines)]
-        remaining = f"{sum(delivered, Decimal(0))} - {sum(before, Decimal(0))} - {taken[sku]}"
         checked.reduce(
             ErrorType.QUANTITY_ABOVE_DELIVERY,
             target,
             [
-                _step(
-                    "Delivered, less billed before and on earlier lines",
-                    f"min({line.quantity}, max(0, {remaining}))",
-                    accepted,
+                _remaining(
+                    "Delivered, less billed already", delivered, [billed_before, taken[sku]]
                 ),
                 checked.product(line.quantity, unit_price, "Billed quantity"),
                 checked.product(accepted, unit_price, "Accepted quantity"),
@@ -361,7 +466,8 @@ def _check_goods(
             f"{line.quantity} units of {sku} are billed but {accepted} are delivered and unbilled.",
             record_ids=records,
         )
-        taken[sku] += accepted
+        if line.quantity > 0:
+            taken[sku] += accepted
 
         cap, _ = terms.find("cap", sku, line.line_no)
         if isinstance(cap, Cap):
@@ -370,10 +476,12 @@ def _check_goods(
                 ErrorType.OVER_CAP,
                 min(target, left),
                 [
-                    _step(
-                        "Left under the cap",
-                        f"max(0, {cap.max_amount} - {charged[sku]})",
-                        left,
+                    _remaining(
+                        "Cap, less charged on earlier lines"
+                        if charged[sku]
+                        else "Most the contract allows",
+                        money(cap.max_amount),
+                        [charged[sku]],
                     )
                 ],
                 f"{sku} is capped at {cap.max_amount} per invoice.",
@@ -387,7 +495,7 @@ def _check_goods(
 def _check_fees(
     fees: list[InvoiceLine],
     terms: _Terms,
-    goods_billed: Decimal,
+    goods_owed: Decimal,
     findings: list[Finding],
     questions: list[OpenQuestion],
 ) -> Decimal:
@@ -395,11 +503,11 @@ def _check_fees(
     owed = ZERO
     for line in fees:
         checked = _Line(line, findings)
-        if FREIGHT_WORDS.search(line.description):
+        name = fee_key(line.description)
+        kind: str = "surcharge"
+        key: str | None = name
+        if not terms.names_surcharge(name) and is_freight(line.description):
             kind, key, name = "freight", None, "freight"
-        else:
-            name = normalise_name(line.description)
-            kind, key = "surcharge", name
         rule, blocked = terms.find(kind, key, line.line_no)
         if blocked:
             owed += checked.owed
@@ -409,7 +517,7 @@ def _check_fees(
         steps: list[CalculationStep] = []
         if isinstance(rule, Freight):
             free_from = rule.free_from_goods_subtotal
-            if free_from is not None and goods_billed >= free_from:
+            if free_from is not None and goods_owed >= free_from:
                 steps.append(_step(f"Free from {free_from} of goods", "0", ZERO))
             else:
                 limit = money(rule.max_amount)
@@ -420,8 +528,8 @@ def _check_fees(
                 limit = money(rule.max_amount)
                 steps.append(_step("Fee limit", f"{rule.max_amount}", limit))
             else:
-                limit = money(goods_billed * rule.max_percent_of_goods / 100)
-                expression = f"{goods_billed} x {rule.max_percent_of_goods} / 100"
+                limit = money(goods_owed * rule.max_percent_of_goods / 100)
+                expression = f"{goods_owed} x {rule.max_percent_of_goods} / 100"
                 steps.append(_step("Fee limit", expression, limit))
         else:
             rule, _ = terms.find("fee_exclusion", None, line.line_no)
@@ -438,7 +546,7 @@ def _check_fees(
 
         left = max(limit - used[name], ZERO)
         if used[name]:
-            steps.append(_step("Left of the limit", f"max(0, {limit} - {used[name]})", left))
+            steps.append(_remaining("Left of the limit", limit, [used[name]]))
         explanation = (
             f"The contract does not provide for the fee '{line.description}'."
             if isinstance(rule, FeeExclusion)
@@ -465,32 +573,35 @@ def _check_discount(
 ) -> Decimal:
     """Returns the discount the buyer should end up with."""
     rule, _ = terms.find("discount", None, None)
-    if not isinstance(rule, Discount) or goods_billed < rule.min_goods_subtotal:
+    if not isinstance(rule, Discount):
         return given
-    on_billed = money(goods_billed * rule.percent / 100)
-    shortfall = on_billed - given
-    if shortfall > CENT:
+    due = ZERO
+    if goods_owed >= rule.min_goods_subtotal:
+        due = money(goods_owed * rule.percent / 100)
+    if due - given > CENT:
         findings.append(
             Finding(
                 error_type=ErrorType.MISSED_DISCOUNT,
                 line_no=None,
-                billed=goods_billed - given,
-                expected=goods_billed - on_billed,
-                overbilled=shortfall,
+                billed=goods_owed - given,
+                expected=goods_owed - due,
+                overbilled=due - given,
                 clause_id=rule.clause_id,
                 quote=rule.quote,
                 calculation=[
-                    _step("Discount due", f"{goods_billed} x {rule.percent} / 100", on_billed),
-                    _step("Discount missing", f"{on_billed} - {given}", shortfall),
+                    _step("Discount due", f"{goods_owed} x {rule.percent} / 100", due),
+                    _step("Discount missing", f"{due} - {given}", due - given),
                 ],
-                explanation=f"A {rule.percent}% discount is due on goods of {goods_billed}; "
+                explanation=f"A {rule.percent}% discount is due on goods of {goods_owed}; "
                 f"{given} was given.",
             )
         )
-    else:
-        shortfall = ZERO
-    # Correcting the goods lines also shrinks the discount that goes with them.
-    return given + shortfall - (on_billed - money(goods_owed * rule.percent / 100))
+        return due
+    # A volunteered discount stands, less the share that went with the overcharge.
+    on_overcharge = money(goods_billed * rule.percent / 100) - money(
+        goods_owed * rule.percent / 100
+    )
+    return max(min(due, given), given - on_overcharge)
 
 
 def _duplicate_of(invoice: Invoice, case: CaseFile) -> PastInvoice | None:
@@ -517,11 +628,13 @@ def _duplicate_of(invoice: Invoice, case: CaseFile) -> PastInvoice | None:
         for line in bill:
             if line.kind is LineKind.GOODS and line.sku:
                 needed[line.sku] += line.quantity
+    deliveries = [d for d in case.deliveries if d.purchase_order_id == order.id]
+    if not deliveries:
+        return None
     delivered: defaultdict[str, Decimal] = defaultdict(Decimal)
-    for delivery in case.deliveries:
-        if delivery.purchase_order_id == order.id:
-            for item in delivery.lines:
-                delivered[item.sku] += item.quantity
+    for delivery in deliveries:
+        for item in delivery.lines:
+            delivered[item.sku] += item.quantity
     mine = {x.sku for x in invoice.lines if x.kind is LineKind.GOODS and x.sku}
     if all(needed[sku] <= delivered[sku] for sku in mine):
         return None
@@ -533,7 +646,10 @@ def _duplicate_of(invoice: Invoice, case: CaseFile) -> PastInvoice | None:
 
 def _header_findings(invoice: Invoice) -> list[Finding]:
     line_sum = sum((line.amount for line in invoice.lines), ZERO)
-    tax_due = money(invoice.subtotal * invoice.tax_rate_percent / 100)
+    # An understated subtotal overcharges nobody, so tax and total are read against the lines.
+    base = max(invoice.subtotal, line_sum)
+    tax_due = money(base * invoice.tax_rate_percent / 100)
+    tax = max(invoice.tax, tax_due)
     checks = [
         (
             "Subtotal",
@@ -541,13 +657,8 @@ def _header_findings(invoice: Invoice) -> list[Finding]:
             line_sum,
             " + ".join(str(line.amount) for line in invoice.lines) or "0",
         ),
-        ("Tax", invoice.tax, tax_due, f"{invoice.subtotal} x {invoice.tax_rate_percent} / 100"),
-        (
-            "Total",
-            invoice.total,
-            invoice.subtotal + invoice.tax,
-            f"{invoice.subtotal} + {invoice.tax}",
-        ),
+        ("Tax", invoice.tax, tax_due, f"{base} x {invoice.tax_rate_percent} / 100"),
+        ("Total", invoice.total, base + tax, f"{base} + {tax}"),
     ]
     return [
         Finding(
@@ -635,11 +746,19 @@ def assess(
             )
         goods_billed = sum((x.amount for x in goods), ZERO)
         fees_billed = sum((x.amount for x in fees), ZERO)
+        # a credit for returns or damage is not the contract's discount
         given = -sum(
-            (x.amount for x in invoice.lines if x.kind is LineKind.DISCOUNT and x.amount <= 0), ZERO
+            (
+                x.amount
+                for x in invoice.lines
+                if x.kind is LineKind.DISCOUNT
+                and x.amount <= 0
+                and DISCOUNT_WORDING.search(x.description)
+            ),
+            ZERO,
         )
         goods_owed = _check_goods(goods, terms, case, order, findings, questions)
-        fees_owed = _check_fees(fees, terms, goods_billed, findings, questions)
+        fees_owed = _check_fees(fees, terms, goods_owed, findings, questions)
         discount_owed = (
             _check_discount(terms, goods_billed, goods_owed, given, findings) if goods else given
         )

@@ -169,14 +169,7 @@ class AmbiguousTerm(RuleBase):
 
 
 Rule = Annotated[
-    FixedPrice
-    | VolumeTier
-    | Discount
-    | Cap
-    | Surcharge
-    | Freight
-    | FeeExclusion
-    | AmbiguousTerm,
+    FixedPrice | VolumeTier | Discount | Cap | Surcharge | Freight | FeeExclusion | AmbiguousTerm,
     Field(discriminator="kind"),
 ]
 
@@ -264,8 +257,10 @@ class OpenQuestion(Strict):
         "ambiguous_term",
         "conflicting_terms",
         "no_delivery_record",
+        "item_not_on_order",
         "unreadable_invoice",
         "unverified_quote",
+        "budget_exhausted",
     ]
     line_no: int | None = None
     clause_id: str | None = None

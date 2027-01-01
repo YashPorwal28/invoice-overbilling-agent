@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     database_ro_url: str = "postgresql://overbilling_ro:overbilling_ro@127.0.0.1:5541/overbilling"
     data_dir: Path = ROOT / "data" / "v1"
     evals_dir: Path = ROOT / "evals"
+    # uploaded invoices and test copies each keep a file on disk
+    max_stored_copies: int = 500
 
     @property
     def provider(self) -> str:

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import openai
 import psycopg
 from psycopg.types.json import Jsonb
 
@@ -128,7 +129,15 @@ def _embed_clauses(conn: psycopg.Connection) -> int:
     ).fetchall()
     for start in range(0, len(stale), BATCH):
         batch = stale[start : start + BATCH]
-        vectors = embed([text for _, text in batch])
+        try:
+            vectors = embed([text for _, text in batch])
+        except openai.OpenAIError as error:
+            # the client's message can quote the request and part of the key
+            raise ValueError(
+                f"Could not embed the contract clauses ({type(error).__name__}). Check"
+                " OPENAI_API_KEY and EMBEDDING_MODEL, or leave OPENAI_API_KEY empty to use the"
+                " scripted demo provider."
+            ) from None
         with conn.cursor() as cursor:
             cursor.executemany(
                 "UPDATE clauses SET embedding = %s::vector, embedding_model = %s WHERE id = %s",
