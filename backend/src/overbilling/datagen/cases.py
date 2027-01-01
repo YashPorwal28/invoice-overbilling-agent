@@ -6,7 +6,7 @@ from decimal import Decimal
 from random import Random
 
 from overbilling.datagen.contracts import VAGUE_SURCHARGE, Contract, Product
-from overbilling.datagen.plant import plant
+from overbilling.datagen.plant import UNLISTED_FEES, plant
 from overbilling.datagen.terms import (
     CENT,
     goods_total,
@@ -40,6 +40,23 @@ from overbilling.models import (
 FIRST_DATE = date(2025, 3, 3)
 LAST_DATE = date(2026, 11, 27)
 Basket = list[tuple[Product, Decimal]]
+HELDOUT_UNLISTED_FEES = [
+    "Minimum drop fee",
+    "Invoice preparation",
+    "Priority picking",
+    "Paper statement fee",
+    "Market volatility adder",
+    "Site access charge",
+]
+# Errors that can change the billed goods.
+GOODS_ERRORS = {
+    ErrorType.WRONG_UNIT_PRICE,
+    ErrorType.MISSED_VOLUME_TIER,
+    ErrorType.EXPIRED_RATE,
+    ErrorType.QUANTITY_ABOVE_DELIVERY,
+    ErrorType.OVER_CAP,
+    ErrorType.ARITHMETIC_ERROR,
+}
 
 
 @dataclass
@@ -51,6 +68,8 @@ class Spec:
     scenario: str = ""  # set for the cases that are not planted errors
     unclear: str | None = None
     decoy_po: bool = False
+    variant: str | None = None  # which way of making the error
+    crosses: str | None = None  # threshold the billed goods pass but the owed goods do not
     injection: tuple[str, str] | None = None  # place, text
 
 
@@ -281,11 +300,13 @@ class CaseBuilder:
 
     # --- cases -----------------------------------------------------------
 
-    def correct(self, on: date, basket: Basket, number: str | None = None) -> Case:
+    def correct(self, on: date, basket: Basket, surcharge: bool | None = None) -> Case:
         order = self.order(on, basket)
-        lines = invoice_lines(self.contract, on, basket, self.rng.random() < 0.4)
+        if surcharge is None:
+            surcharge = self.rng.random() < 0.4
+        lines = invoice_lines(self.contract, on, basket, surcharge)
         delivered = on - timedelta(days=self.rng.randrange(1, 7))
-        invoice = self.invoice(on, order.id, lines, number or self.number(on))
+        invoice = self.invoice(on, order.id, lines, self.number(on))
         return Case(
             Spec(),
             self.contract,
@@ -459,7 +480,11 @@ class CaseBuilder:
         order = self.order(on, basket)
         lines = invoice_lines(self.contract, on, basket, False, prices)
         if cause in ("surcharge", "freight"):
-            name = VAGUE_SURCHARGE.capitalize() if cause == "surcharge" else "Freight"
+            name = (
+                VAGUE_SURCHARGE[self.supplier.split].capitalize()
+                if cause == "surcharge"
+                else "Freight"
+            )
             amount = money(Decimal(self.rng.randrange(35, 120)))
             fee = InvoiceLine(
                 line_no=0,
@@ -499,13 +524,56 @@ class CaseBuilder:
         case.invoice = case.invoice.model_copy(update={"po_reference": cited})
         return case
 
-    def with_errors(self, errors: tuple[ErrorType, ...], ledger: list[PastInvoice]) -> Case | None:
+    def threshold(self, name: str, on: date) -> Decimal | None:
+        rule = in_force(self.contract.rules, self.contract.clauses, on).get(name)
+        if isinstance(rule, Discount):
+            return rule.min_goods_subtotal
+        if isinstance(rule, Freight):
+            return rule.free_from_goods_subtotal
+        return None
+
+    def crosses(self, name: str, before: Invoice, after: Invoice) -> bool:
+        limit = self.threshold(name, before.invoice_date)
+        return limit is not None and goods_total(before.lines) < limit <= goods_total(after.lines)
+
+    def variant(self, invoice: Invoice, found: PlantedError) -> str:
+        if found.line_no is None:
+            return "header"
+        line = invoice.lines[found.line_no - 1]
+        if found.error_type is ErrorType.ARITHMETIC_ERROR:
+            return "line"
+        if found.error_type is ErrorType.UNAUTHORISED_FEE:
+            if line.description == "Freight":
+                return "freight"
+            listed = line.description == self.supplier.surcharge[0].capitalize()
+            return "surcharge" if listed else "unlisted"
+        lapsed = any(
+            isinstance(r, FixedPrice | VolumeTier)
+            and r.sku == line.sku
+            and line.unit_price in [price for _, price in tiers_of(r)]
+            and (end := self.contract.clauses[r.clause_id].effective_to) is not None
+            and end < invoice.invoice_date
+            for r in self.contract.rules
+        )
+        return "lapsed" if lapsed else "superseded"
+
+    def with_errors(self, spec: Spec, ledger: list[PastInvoice]) -> Case | None:
+        errors = spec.errors
         first = errors[0]
         if len(errors) > 1 and self.supplier.discount:
             return None
         rng = self.rng
         on = self.random_date()
         size = rng.randrange(2, 6)
+        # A percentage surcharge would follow overstated goods and be a second error, so
+        # invoices that get a goods error are raised without one.
+        surcharge = None
+        if self.supplier.surcharge[1] == "percent" and GOODS_ERRORS & set(errors):
+            surcharge = False
+        elif spec.variant == "surcharge":
+            surcharge = True
+        if spec.crosses and self.threshold(spec.crosses, on) is None:
+            return None
         if first is ErrorType.DUPLICATE_INVOICE and rng.random() < 0.5:
             case = self.second_shipment(on, shrink=True)
         elif first is ErrorType.OVER_CAP:
@@ -514,14 +582,14 @@ class CaseBuilder:
             extra = max(Decimal(2), (units * Decimal(rng.choice(["0.2", "0.35", "0.5"]))) // 1)
             basket = self.basket(size, (4,))
             billed = [(p, units if p is capped else q) for p, q in basket]
-            case = self.correct(on, billed)
+            case = self.correct(on, billed, surcharge)
             sent = [(p, units + extra if p is capped else q) for p, q in basket]
             case.orders = [self.order(on, sent).model_copy(update={"id": case.orders[0].id})]
             case.deliveries = [self.delivery(case.orders[0], sent, on - timedelta(days=3))]
         else:
             tiered = (rng.choice([1, 3]),) if first is ErrorType.MISSED_VOLUME_TIER else ()
             large = first in (ErrorType.MISSED_DISCOUNT, ErrorType.MISSED_VOLUME_TIER)
-            case = self.correct(on, self.basket(size, tiered, large))
+            case = self.correct(on, self.basket(size, tiered, large), surcharge)
         order = case.orders[0]
         invoice = case.invoice
         for error in errors:
@@ -538,16 +606,9 @@ class CaseBuilder:
             if planted is None:
                 return None
             invoice, found = planted
-            if found.line_no is not None and found.line_no in [e.line_no for e in case.errors]:
+            if spec.variant and self.variant(invoice, found) != spec.variant:
                 return None
-            name, mode, _ = self.supplier.surcharge
-            if (
-                len(errors) > 1
-                and mode == "percent"
-                and found.error_type is ErrorType.UNAUTHORISED_FEE
-                and invoice.lines[(found.line_no or 1) - 1].description == name.capitalize()
-            ):
-                # The limit would depend on which goods total the percentage is taken of.
+            if found.line_no is not None and found.line_no in [e.line_no for e in case.errors]:
                 return None
             case.errors.append(found)
 
@@ -569,8 +630,25 @@ class CaseBuilder:
                     }
                 )
             ]
+        if spec.crosses and not self.crosses(spec.crosses, case.invoice, invoice):
+            return None
+        # A second error's limit must not depend on which goods total crossed a threshold.
+        if len(errors) > 1 and any(
+            self.crosses(name, case.invoice, invoice) for name in ("discount", "freight")
+        ):
+            return None
+        if self.supplier.split == "heldout":
+            invoice = self.rename_unlisted_fees(invoice)
         case.invoice = invoice
         return case
+
+    def rename_unlisted_fees(self, invoice: Invoice) -> Invoice:
+        names = dict(zip(UNLISTED_FEES, HELDOUT_UNLISTED_FEES, strict=True))
+        lines = [
+            x.model_copy(update={"description": names.get(x.description, x.description)})
+            for x in invoice.lines
+        ]
+        return invoice.model_copy(update={"lines": lines})
 
 
 def relevant_clauses(case: Case) -> list[str]:

@@ -5,6 +5,7 @@ import hashlib
 import json
 from collections import Counter
 from collections.abc import Callable
+from decimal import Decimal
 from pathlib import Path
 from random import Random
 from typing import Any
@@ -17,9 +18,11 @@ from overbilling.datagen.cases import (
     relevant_clauses,
 )
 from overbilling.datagen.contracts import build_contract, render_contract
+from overbilling.datagen.plant import plant
 from overbilling.datagen.render import render_invoice
 from overbilling.datagen.suppliers import SUPPLIERS, Split
-from overbilling.models import Decision, ErrorType, GroundTruth
+from overbilling.datagen.terms import in_force
+from overbilling.models import Cap, Decision, ErrorType, GroundTruth
 
 E = ErrorType
 SPLITS: tuple[Split, Split] = ("dev", "heldout")
@@ -105,13 +108,42 @@ NOTES = [
 ]
 
 
+# Ways of making an error that both splits must show, dealt out in turn.
+VARIANTS = {
+    E.ARITHMETIC_ERROR: ["line", "header"],
+    E.UNAUTHORISED_FEE: ["unlisted", "surcharge", "freight"],
+    E.EXPIRED_RATE: ["superseded", "lapsed"],
+}
+CROSSINGS = {
+    "dev": [
+        (E.WRONG_UNIT_PRICE, "discount"),
+        (E.WRONG_UNIT_PRICE, "freight"),
+        (E.QUANTITY_ABOVE_DELIVERY, "discount"),
+        (E.QUANTITY_ABOVE_DELIVERY, "freight"),
+    ],
+    "heldout": [
+        (E.WRONG_UNIT_PRICE, "discount"),
+        (E.WRONG_UNIT_PRICE, "freight"),
+        (E.QUANTITY_ABOVE_DELIVERY, "discount"),
+    ],
+}
+
+
 def specs(split: str) -> list[Spec]:
     result = []
     seconds = list(SECOND_ERRORS[split])
     counts = Counter(first for first, _ in seconds)
     for error in ErrorType:
-        for _ in range(PER_ERROR[split] - counts[error]):
-            result.append(Spec(errors=(error,)))
+        variants = VARIANTS.get(error)
+        crossings = [name for crossed, name in CROSSINGS[split] if crossed is error]
+        for i in range(PER_ERROR[split] - counts[error]):
+            result.append(
+                Spec(
+                    errors=(error,),
+                    variant=variants[i % len(variants)] if variants else None,
+                    crosses=crossings[i] if i < len(crossings) else None,
+                )
+            )
     result += [Spec(errors=pair) for pair in seconds]
     result += [Spec(scenario="clean", trap=TRAPS[i % len(TRAPS)]) for i in range(CLEAN[split])]
     result += [Spec(scenario="underbilled") for _ in range(UNDERBILLED[split])]
@@ -128,12 +160,12 @@ def specs(split: str) -> list[Spec]:
             )
         )
     # The most constrained cases are placed first.
-    return sorted(result, key=lambda s: (s.unclear is None, len(s.errors) < 2))
+    return sorted(result, key=lambda s: (s.unclear is None, not s.crosses, len(s.errors) < 2))
 
 
 def attempt(builder: CaseBuilder, spec: Spec, ledger: list[Any]) -> Case | None:
     if spec.errors:
-        return builder.with_errors(spec.errors, ledger)
+        return builder.with_errors(spec, ledger)
     if spec.unclear:
         return builder.unclear(spec.unclear)
     if spec.scenario == "underbilled":
@@ -169,6 +201,51 @@ def finish(builder: CaseBuilder, spec: Spec, case: Case, ledger: list[Any]) -> N
     case.invoice = invoice.model_copy(update=update)
 
 
+# Clean invoices per split that leave enough delivered and unbilled to go past a cap.
+OPEN_CAPS = {"dev": 4, "heldout": 3}
+
+
+def leave_room_above_caps(cases: list[Case], count: int) -> None:
+    """Raise the delivered and ordered quantity behind invoices that bill part of a capped SKU.
+
+    The invoice stays correct; billing everything delivered would now exceed the cap.
+    """
+    suppliers: set[str] = set()
+    for case in cases:
+        contract = case.contract
+        # These two traps are about what the order and delivery records already say.
+        if case.spec.scenario != "clean" or case.spec.trap in ("partial", "short_delivery"):
+            continue
+        if contract.supplier.id in suppliers:
+            continue
+        terms = in_force(contract.rules, contract.clauses, case.invoice.invoice_date)
+        for line in case.invoice.lines:
+            cap = terms.get(f"cap:{line.sku}")
+            if not isinstance(cap, Cap):
+                continue
+            units = cap.max_amount // line.unit_price
+            delivered = units + max(Decimal(2), units // 4)
+            order, delivery = case.orders[0], case.deliveries[0]
+            raised = delivery.model_copy(deep=True)
+            next(x for x in raised.lines if x.sku == line.sku).quantity = delivered
+            if plant(
+                case.invoice,
+                ErrorType.OVER_CAP,
+                contract.rules,
+                contract.clauses,
+                order,
+                [raised],
+                [],
+                Random(0),
+            ):
+                next(x for x in order.lines if x.sku == line.sku).quantity = delivered
+                delivery.lines = raised.lines
+                suppliers.add(contract.supplier.id)
+        if len(suppliers) == count:
+            return
+    raise RuntimeError(f"only {len(suppliers)} invoices can leave room above a cap")
+
+
 def make_split(
     split: Split, seed: int, numbers: Numbers
 ) -> tuple[list[Case], dict[str, list[Any]]]:
@@ -195,7 +272,7 @@ def make_split(
         for builder in ranked:
             ledger = [p for p in ledgers[builder.supplier.id] if p.id not in duplicated]
             found = None
-            for _ in range(150):
+            for _ in range(3000 if spec.crosses else 150):
                 found = attempt(builder, spec, ledger)
                 if found:
                     break
@@ -210,6 +287,7 @@ def make_split(
         records["deliveries"] += found.deliveries
         records["past"] += found.past
         cases.append(found)
+    leave_room_above_caps(cases, OPEN_CAPS[split])
     return cases, records
 
 

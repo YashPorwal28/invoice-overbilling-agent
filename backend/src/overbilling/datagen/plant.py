@@ -106,32 +106,51 @@ def _replace_goods(
 ) -> Invoice | None:
     """Swap a goods line, recomputing the contract discount the way the supplier would.
 
-    None if the change would move the invoice across a discount or free-freight
-    threshold, which would add a second error.
+    Other charges stay as they were, also when the billed goods now pass a discount or
+    free-freight threshold: those depend on the goods actually owed. None if the invoice
+    carries a percentage surcharge, which would follow the billed goods and be a second
+    error.
     """
     lines = list(invoice.lines)
     old_goods = goods_total(lines)
     lines[index] = line
     new_goods = goods_total(lines)
-
-    freight = terms.get("freight")
-    if isinstance(freight, Freight) and freight.free_from_goods_subtotal is not None:
-        limit = freight.free_from_goods_subtotal
-        if (old_goods >= limit) != (new_goods >= limit):
+    for other in lines:
+        fee = terms.get(f"surcharge:{other.description.lower()}")
+        if (
+            other.kind is LineKind.FEE
+            and isinstance(fee, Surcharge)
+            and fee.max_percent_of_goods is not None
+        ):
             return None
 
     discount = terms.get("discount")
     if isinstance(discount, Discount):
-        limit = discount.min_goods_subtotal
-        if (old_goods >= limit) != (new_goods >= limit):
-            return None
         for i, other in enumerate(lines):
-            if other.kind is LineKind.DISCOUNT and new_goods >= limit:
-                if other.amount != -percent_of(old_goods, discount.percent):
-                    continue
+            if other.kind is LineKind.DISCOUNT and other.amount == -percent_of(
+                old_goods, discount.percent
+            ):
                 amount = -percent_of(new_goods, discount.percent)
                 lines[i] = other.model_copy(update={"unit_price": amount, "amount": amount})
     return with_lines(invoice, lines)
+
+
+def _owes_past_a_threshold(
+    invoice: Invoice, terms: dict[str, Rule], line: InvoiceLine, owed: Decimal
+) -> bool:
+    """Whether owing this much for the line, more than was billed, changes another charge.
+
+    Possible when the invoice billed only part of what was delivered.
+    """
+    before = goods_total(invoice.lines)
+    after = before - line.amount + owed
+    discount, freight = terms.get("discount"), terms.get("freight")
+    limits = []
+    if isinstance(discount, Discount):
+        limits.append(discount.min_goods_subtotal)
+    if isinstance(freight, Freight) and freight.free_from_goods_subtotal is not None:
+        limits.append(freight.free_from_goods_subtotal)
+    return any(before < limit <= after for limit in limits)
 
 
 def _wrong_price(
@@ -200,7 +219,9 @@ def _extra_quantity(
         rule = price_rule(terms, line.sku)
         assert rule is not None
         delivered = available(line.sku, order.id, deliveries, past_invoices)
-        if delivered <= 0:
+        if delivered <= 0 or _owes_past_a_threshold(
+            invoice, terms, line, money(delivered * line.unit_price)
+        ):
             continue
         for share in rng.sample(["0.5", "0.3", "0.2", "0.1"], 4):
             extra = max(Decimal(1), (delivered * Decimal(share)).to_integral_value())
@@ -217,7 +238,7 @@ def _extra_quantity(
             after = _replace_goods(invoice, terms, index, changed)
             if after is None:
                 continue
-            over = money((quantity - delivered) * line.unit_price)
+            over = amount - money(delivered * line.unit_price)
             return _result(invoice, after, ErrorType.QUANTITY_ABOVE_DELIVERY, line.line_no, over)
     return None
 
@@ -242,7 +263,11 @@ def _over_cap(
             continue
         quantity = available(line.sku, order.id, deliveries, past_invoices)
         amount = money(quantity * line.unit_price)
-        if amount <= cap.max_amount or price_at(rule, quantity) != line.unit_price:
+        if (
+            amount <= cap.max_amount
+            or price_at(rule, quantity) != line.unit_price
+            or _owes_past_a_threshold(invoice, terms, line, cap.max_amount)
+        ):
             continue
         changed = line.model_copy(update={"quantity": quantity, "amount": amount})
         after = _replace_goods(invoice, terms, index, changed)
@@ -332,8 +357,6 @@ def _fee(
         if (index is not None or not limit) and already <= limit:
             options += [(index, "Freight", amount, amount - limit)] * 3
 
-    if isinstance(terms.get("freight"), AmbiguousTerm):
-        options = [o for o in options if o[1] != "Freight"]
     if not options:
         return None
 

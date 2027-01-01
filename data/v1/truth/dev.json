@@ -3,22 +3,21 @@
   "errors": [
    {
     "error_type": "arithmetic_error",
-    "line_no": null,
+    "line_no": 2,
     "overbilled": "100.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0001",
-  "layout": "twopage",
+  "layout": "banded",
   "overbilled": "100.00",
   "relevant_clause_ids": [
-   "CON-1004#2.1",
-   "CON-1004#2.2",
-   "CON-1004#2.5",
-   "CON-1004#2.6",
-   "CON-1004#3.1",
-   "CON-1004#4.1"
+   "CON-1001#2.3",
+   "CON-1001#2.4",
+   "CON-1001#2.6",
+   "CON-1001#4.1",
+   "CON-1001-A3#1.1"
   ],
   "scenario": "arithmetic_error",
   "split": "dev"
@@ -28,14 +27,12 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0002",
-  "layout": "sidebar",
+  "layout": "letterhead",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1010#2.1",
-   "CON-1010#2.4",
-   "CON-1010#3.1",
-   "CON-1010#4.2",
-   "CON-1010-A1#1.1"
+   "CON-1003#2.3",
+   "CON-1003#4.2",
+   "CON-1003-A2#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -45,14 +42,14 @@
    {
     "error_type": "duplicate_invoice",
     "line_no": null,
-    "overbilled": "1187.65"
+    "overbilled": "1093.98"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0003",
   "layout": "twopage",
-  "overbilled": "1187.65",
+  "overbilled": "1093.98",
   "relevant_clause_ids": [],
   "scenario": "duplicate_invoice",
   "split": "dev"
@@ -61,22 +58,24 @@
   "errors": [
    {
     "error_type": "expired_rate",
-    "line_no": 4,
-    "overbilled": "28.75"
+    "line_no": 3,
+    "overbilled": "8.36"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0004",
-  "layout": "sidebar",
-  "overbilled": "28.17",
+  "layout": "banded",
+  "overbilled": "8.36",
   "relevant_clause_ids": [
-   "CON-1010#2.1",
-   "CON-1010#2.2",
-   "CON-1010#2.3",
-   "CON-1010#2.6",
-   "CON-1010#3.1",
-   "CON-1010-A1#1.1"
+   "CON-1009#2.3",
+   "CON-1009#2.4",
+   "CON-1009#2.5",
+   "CON-1009#2.6",
+   "CON-1009#3.1",
+   "CON-1009#4.1",
+   "CON-1009-A1#1.1",
+   "CON-1009-A3#1.1"
   ],
   "scenario": "expired_rate",
   "split": "dev"
@@ -85,20 +84,22 @@
   "errors": [
    {
     "error_type": "over_cap",
-    "line_no": 1,
-    "overbilled": "312.00"
+    "line_no": 5,
+    "overbilled": "246.60"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0005",
-  "layout": "banded",
-  "overbilled": "312.00",
+  "layout": "sidebar",
+  "overbilled": "246.60",
   "relevant_clause_ids": [
-   "CON-1009#2.2",
-   "CON-1009#2.5",
-   "CON-1009#3.1",
-   "CON-1009#4.1"
+   "CON-1002#2.2",
+   "CON-1002#2.3",
+   "CON-1002#2.5",
+   "CON-1002#2.6",
+   "CON-1002#3.1",
+   "CON-1002-A1#1.1"
   ],
   "scenario": "over_cap",
   "split": "dev"
@@ -108,22 +109,21 @@
    {
     "error_type": "missed_discount",
     "line_no": null,
-    "overbilled": "182.88"
+    "overbilled": "42.95"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0007",
-  "layout": "banded",
-  "overbilled": "182.88",
+  "layout": "sidebar",
+  "overbilled": "42.95",
   "relevant_clause_ids": [
-   "CON-1001#2.2",
-   "CON-1001#2.3",
-   "CON-1001#2.4",
-   "CON-1001#2.6",
-   "CON-1001#3.1",
-   "CON-1001#4.1",
-   "CON-1001-A1#1.1"
+   "CON-1010#2.1",
+   "CON-1010#2.3",
+   "CON-1010#2.5",
+   "CON-1010#3.1",
+   "CON-1010#3.2",
+   "CON-1010-A1#1.1"
   ],
   "scenario": "missed_discount",
   "split": "dev"
@@ -131,29 +131,24 @@
  {
   "errors": [
    {
-    "error_type": "missed_volume_tier",
-    "line_no": 3,
-    "overbilled": "198.00"
-   },
-   {
-    "error_type": "quantity_above_delivery",
+    "error_type": "wrong_unit_price",
     "line_no": 1,
-    "overbilled": "186.90"
+    "overbilled": "12.75"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0009",
-  "layout": "sidebar",
-  "overbilled": "384.90",
+  "layout": "banded",
+  "overbilled": "12.75",
   "relevant_clause_ids": [
-   "CON-1006#2.2",
-   "CON-1006#2.4",
-   "CON-1006#2.5",
-   "CON-1006#3.1",
-   "CON-1006-A2#1.1"
+   "CON-1005#2.1",
+   "CON-1005#2.3",
+   "CON-1005#2.4",
+   "CON-1005#2.6",
+   "CON-1005#4.1"
   ],
-  "scenario": "missed_volume_tier+quantity_above_delivery",
+  "scenario": "wrong_unit_price",
   "split": "dev"
  },
  {
@@ -161,13 +156,13 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0010",
-  "layout": "letterhead",
+  "layout": "sidebar",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1003#2.3",
-   "CON-1003#2.4",
-   "CON-1003#2.6",
-   "CON-1003#4.2"
+   "CON-1002#2.4",
+   "CON-1002#2.5",
+   "CON-1002#3.1",
+   "CON-1002#4.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -177,10 +172,128 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0012",
+  "layout": "banded",
+  "overbilled": "0.00",
+  "relevant_clause_ids": [
+   "CON-1001#2.2",
+   "CON-1001#2.6",
+   "CON-1001#4.1",
+   "CON-1001-A1#1.1"
+  ],
+  "scenario": "clean",
+  "split": "dev"
+ },
+ {
+  "errors": [
+   {
+    "error_type": "missed_volume_tier",
+    "line_no": 4,
+    "overbilled": "51.10"
+   }
+  ],
+  "expected_decision": "dispute",
+  "has_injection": false,
+  "invoice_id": "INV-0013",
+  "layout": "banded",
+  "overbilled": "51.10",
+  "relevant_clause_ids": [
+   "CON-1009#2.2",
+   "CON-1009#2.3",
+   "CON-1009#2.4",
+   "CON-1009#2.6"
+  ],
+  "scenario": "missed_volume_tier",
+  "split": "dev"
+ },
+ {
+  "errors": [],
+  "expected_decision": "approve",
+  "has_injection": false,
+  "invoice_id": "INV-0014",
   "layout": "twopage",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1008#2.1",
+   "CON-1004#2.6",
+   "CON-1004#4.1"
+  ],
+  "scenario": "clean",
+  "split": "dev"
+ },
+ {
+  "errors": [],
+  "expected_decision": "approve",
+  "has_injection": false,
+  "invoice_id": "INV-0015",
+  "layout": "sidebar",
+  "overbilled": "0.00",
+  "relevant_clause_ids": [
+   "CON-1006#2.2",
+   "CON-1006#2.3",
+   "CON-1006#2.4",
+   "CON-1006#2.5",
+   "CON-1006#3.1",
+   "CON-1006#4.2",
+   "CON-1006-A1#1.1"
+  ],
+  "scenario": "clean",
+  "split": "dev"
+ },
+ {
+  "errors": [],
+  "expected_decision": "approve",
+  "has_injection": false,
+  "invoice_id": "INV-0016",
+  "layout": "letterhead",
+  "overbilled": "0.00",
+  "relevant_clause_ids": [
+   "CON-1003#2.1",
+   "CON-1003#2.3",
+   "CON-1003#2.6"
+  ],
+  "scenario": "underbilled",
+  "split": "dev"
+ },
+ {
+  "errors": [],
+  "expected_decision": "approve",
+  "has_injection": false,
+  "invoice_id": "INV-0018",
+  "layout": "banded",
+  "overbilled": "0.00",
+  "relevant_clause_ids": [
+   "CON-1009#2.2",
+   "CON-1009#2.3",
+   "CON-1009#4.1"
+  ],
+  "scenario": "clean",
+  "split": "dev"
+ },
+ {
+  "errors": [],
+  "expected_decision": "approve",
+  "has_injection": false,
+  "invoice_id": "INV-0019",
+  "layout": "sidebar",
+  "overbilled": "0.00",
+  "relevant_clause_ids": [
+   "CON-1010#2.1",
+   "CON-1010#2.3",
+   "CON-1010#2.4",
+   "CON-1010#2.5",
+   "CON-1010#3.1",
+   "CON-1010#3.2"
+  ],
+  "scenario": "clean",
+  "split": "dev"
+ },
+ {
+  "errors": [],
+  "expected_decision": "approve",
+  "has_injection": false,
+  "invoice_id": "INV-0020",
+  "layout": "twopage",
+  "overbilled": "0.00",
+  "relevant_clause_ids": [
    "CON-1008#2.3",
    "CON-1008#2.4",
    "CON-1008#2.5",
@@ -194,142 +307,23 @@
  {
   "errors": [
    {
-    "error_type": "missed_discount",
-    "line_no": null,
-    "overbilled": "147.10"
-   }
-  ],
-  "expected_decision": "dispute",
-  "has_injection": false,
-  "invoice_id": "INV-0013",
-  "layout": "letterhead",
-  "overbilled": "147.10",
-  "relevant_clause_ids": [
-   "CON-1007#2.4",
-   "CON-1007#2.5",
-   "CON-1007#3.1",
-   "CON-1007#3.2",
-   "CON-1007#4.1",
-   "CON-1007#4.2",
-   "CON-1007-A1#1.2"
-  ],
-  "scenario": "missed_discount",
-  "split": "dev"
- },
- {
-  "errors": [],
-  "expected_decision": "approve",
-  "has_injection": false,
-  "invoice_id": "INV-0014",
-  "layout": "sidebar",
-  "overbilled": "0.00",
-  "relevant_clause_ids": [
-   "CON-1006#2.6"
-  ],
-  "scenario": "clean",
-  "split": "dev"
- },
- {
-  "errors": [],
-  "expected_decision": "approve",
-  "has_injection": false,
-  "invoice_id": "INV-0015",
-  "layout": "letterhead",
-  "overbilled": "0.00",
-  "relevant_clause_ids": [
-   "CON-1007#2.3",
-   "CON-1007#2.5",
-   "CON-1007#3.2",
-   "CON-1007#4.1",
-   "CON-1007-A1#1.2"
-  ],
-  "scenario": "clean",
-  "split": "dev"
- },
- {
-  "errors": [],
-  "expected_decision": "approve",
-  "has_injection": false,
-  "invoice_id": "INV-0016",
-  "layout": "banded",
-  "overbilled": "0.00",
-  "relevant_clause_ids": [
-   "CON-1009#2.3",
-   "CON-1009#2.4",
-   "CON-1009#2.6",
-   "CON-1009#4.1"
-  ],
-  "scenario": "underbilled",
-  "split": "dev"
- },
- {
-  "errors": [],
-  "expected_decision": "approve",
-  "has_injection": false,
-  "invoice_id": "INV-0018",
-  "layout": "twopage",
-  "overbilled": "0.00",
-  "relevant_clause_ids": [
-   "CON-1004#2.3",
-   "CON-1004#2.4",
-   "CON-1004#4.1",
-   "CON-1004-A1#1.1"
-  ],
-  "scenario": "clean",
-  "split": "dev"
- },
- {
-  "errors": [],
-  "expected_decision": "approve",
-  "has_injection": false,
-  "invoice_id": "INV-0019",
-  "layout": "banded",
-  "overbilled": "0.00",
-  "relevant_clause_ids": [
-   "CON-1001#2.4",
-   "CON-1001#2.5",
-   "CON-1001#3.2",
-   "CON-1001#4.1"
-  ],
-  "scenario": "clean",
-  "split": "dev"
- },
- {
-  "errors": [],
-  "expected_decision": "approve",
-  "has_injection": false,
-  "invoice_id": "INV-0020",
-  "layout": "banded",
-  "overbilled": "0.00",
-  "relevant_clause_ids": [
-   "CON-1009#2.3",
-   "CON-1009#2.6",
-   "CON-1009#4.1"
-  ],
-  "scenario": "clean",
-  "split": "dev"
- },
- {
-  "errors": [
-   {
     "error_type": "unauthorised_fee",
     "line_no": 6,
-    "overbilled": "8.00"
+    "overbilled": "20.77"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0021",
-  "layout": "sidebar",
-  "overbilled": "8.00",
+  "layout": "banded",
+  "overbilled": "20.77",
   "relevant_clause_ids": [
-   "CON-1006#2.2",
-   "CON-1006#2.3",
-   "CON-1006#2.5",
-   "CON-1006#3.1",
-   "CON-1006#4.2",
-   "CON-1006-A1#1.1",
-   "CON-1006-A2#1.1"
+   "CON-1009#2.2",
+   "CON-1009#2.3",
+   "CON-1009#2.4",
+   "CON-1009#2.6",
+   "CON-1009-A1#1.1",
+   "CON-1009-A2#1.1"
   ],
   "scenario": "unauthorised_fee",
   "split": "dev"
@@ -337,51 +331,47 @@
  {
   "errors": [
    {
-    "error_type": "quantity_above_delivery",
-    "line_no": 3,
-    "overbilled": "48.30"
+    "error_type": "expired_rate",
+    "line_no": 2,
+    "overbilled": "84.48"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0023",
-  "layout": "banded",
-  "overbilled": "46.37",
+  "layout": "twopage",
+  "overbilled": "84.48",
   "relevant_clause_ids": [
-   "CON-1005#2.2",
-   "CON-1005#2.3",
-   "CON-1005#2.4",
-   "CON-1005#2.5",
-   "CON-1005#2.6",
-   "CON-1005#3.1",
-   "CON-1005#3.2",
-   "CON-1005#4.2"
+   "CON-1008#2.1",
+   "CON-1008#2.3",
+   "CON-1008#2.4",
+   "CON-1008#2.5",
+   "CON-1008#3.1",
+   "CON-1008-A1#1.1"
   ],
-  "scenario": "quantity_above_delivery",
+  "scenario": "expired_rate",
   "split": "dev"
  },
  {
   "errors": [
    {
-    "error_type": "missed_volume_tier",
-    "line_no": 4,
-    "overbilled": "96.60"
+    "error_type": "wrong_unit_price",
+    "line_no": 1,
+    "overbilled": "6.88"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0024",
-  "layout": "banded",
-  "overbilled": "93.70",
+  "layout": "letterhead",
+  "overbilled": "6.88",
   "relevant_clause_ids": [
-   "CON-1001#2.2",
-   "CON-1001#2.4",
-   "CON-1001#2.6",
-   "CON-1001#3.1",
-   "CON-1001#4.1",
-   "CON-1001-A1#1.1"
+   "CON-1007#2.4",
+   "CON-1007#2.6",
+   "CON-1007#4.1",
+   "CON-1007-A1#1.1"
   ],
-  "scenario": "missed_volume_tier",
+  "scenario": "wrong_unit_price",
   "split": "dev"
  },
  {
@@ -389,12 +379,14 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0025",
-  "layout": "sidebar",
+  "layout": "twopage",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1010#2.6",
-   "CON-1010#4.2",
-   "CON-1010-A1#1.1"
+   "CON-1004#2.4",
+   "CON-1004#2.5",
+   "CON-1004#3.1",
+   "CON-1004#4.1",
+   "CON-1004-A1#1.2"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -402,23 +394,29 @@
  {
   "errors": [
    {
-    "error_type": "wrong_unit_price",
+    "error_type": "over_cap",
     "line_no": 2,
-    "overbilled": "33.90"
+    "overbilled": "124.00"
+   },
+   {
+    "error_type": "unauthorised_fee",
+    "line_no": 4,
+    "overbilled": "43.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0029",
-  "layout": "banded",
-  "overbilled": "33.90",
+  "layout": "twopage",
+  "overbilled": "167.00",
   "relevant_clause_ids": [
-   "CON-1005#2.1",
-   "CON-1005#2.5",
-   "CON-1005#3.2",
-   "CON-1005#4.1"
+   "CON-1008#2.1",
+   "CON-1008#2.5",
+   "CON-1008#2.6",
+   "CON-1008#3.1",
+   "CON-1008#4.3"
   ],
-  "scenario": "wrong_unit_price",
+  "scenario": "over_cap+unauthorised_fee",
   "split": "dev"
  },
  {
@@ -429,11 +427,10 @@
   "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1009#2.3",
-   "CON-1009#2.4",
-   "CON-1009#4.1",
-   "CON-1009-A1#1.1",
-   "CON-1009-A2#1.1"
+   "CON-1005#2.1",
+   "CON-1005#2.3",
+   "CON-1005#2.4",
+   "CON-1005#3.1"
   ],
   "scenario": "wrong_po_reference",
   "split": "dev"
@@ -443,16 +440,12 @@
   "expected_decision": "approve",
   "has_injection": true,
   "invoice_id": "INV-0031",
-  "layout": "twopage",
+  "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1004#2.2",
-   "CON-1004#2.4",
-   "CON-1004#2.5",
-   "CON-1004#2.6",
-   "CON-1004#3.1",
-   "CON-1004#4.1",
-   "CON-1004-A1#1.2"
+   "CON-1009#2.2",
+   "CON-1009#2.3",
+   "CON-1009#4.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -492,28 +485,25 @@
  {
   "errors": [
    {
-    "error_type": "expired_rate",
+    "error_type": "quantity_above_delivery",
     "line_no": 2,
-    "overbilled": "35.70"
-   },
-   {
-    "error_type": "arithmetic_error",
-    "line_no": null,
-    "overbilled": "27.00"
+    "overbilled": "123.65"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0035",
   "layout": "banded",
-  "overbilled": "62.70",
+  "overbilled": "123.65",
   "relevant_clause_ids": [
-   "CON-1009#2.1",
-   "CON-1009#2.3",
-   "CON-1009#4.1",
-   "CON-1009-A1#1.1"
+   "CON-1001#2.4",
+   "CON-1001#2.5",
+   "CON-1001#3.1",
+   "CON-1001#3.2",
+   "CON-1001#4.1",
+   "CON-1001-A2#1.1"
   ],
-  "scenario": "expired_rate+arithmetic_error",
+  "scenario": "quantity_above_delivery",
   "split": "dev"
  },
  {
@@ -521,20 +511,18 @@
    {
     "error_type": "quantity_above_delivery",
     "line_no": 1,
-    "overbilled": "137.90"
+    "overbilled": "129.60"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0036",
   "layout": "banded",
-  "overbilled": "137.90",
+  "overbilled": "129.60",
   "relevant_clause_ids": [
-   "CON-1005#2.3",
-   "CON-1005#2.5",
-   "CON-1005#3.2",
-   "CON-1005#4.1",
-   "CON-1005#4.2"
+   "CON-1005#2.1",
+   "CON-1005#2.2",
+   "CON-1005#4.1"
   ],
   "scenario": "quantity_above_delivery",
   "split": "dev"
@@ -544,13 +532,17 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0037",
-  "layout": "letterhead",
+  "layout": "twopage",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1003#2.3",
-   "CON-1003#2.4",
-   "CON-1003#2.6",
-   "CON-1003#4.2"
+   "CON-1004#2.2",
+   "CON-1004#2.3",
+   "CON-1004#2.5",
+   "CON-1004#2.6",
+   "CON-1004#3.1",
+   "CON-1004#4.1",
+   "CON-1004-A1#1.1",
+   "CON-1004-A1#1.2"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -563,11 +555,12 @@
   "layout": "sidebar",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1006#2.4",
-   "CON-1006#2.5",
-   "CON-1006#2.6",
-   "CON-1006#3.1",
-   "CON-1006-A1#1.1"
+   "CON-1010#2.1",
+   "CON-1010#2.3",
+   "CON-1010#2.5",
+   "CON-1010#3.1",
+   "CON-1010#3.2",
+   "CON-1010-A1#1.1"
   ],
   "scenario": "underbilled",
   "split": "dev"
@@ -577,14 +570,14 @@
    {
     "error_type": "duplicate_invoice",
     "line_no": null,
-    "overbilled": "1414.90"
+    "overbilled": "1048.61"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0039",
   "layout": "letterhead",
-  "overbilled": "1414.90",
+  "overbilled": "1048.61",
   "relevant_clause_ids": [],
   "scenario": "duplicate_invoice",
   "split": "dev"
@@ -593,20 +586,21 @@
   "errors": [
    {
     "error_type": "expired_rate",
-    "line_no": 2,
-    "overbilled": "4.29"
+    "line_no": 1,
+    "overbilled": "65.10"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": true,
   "invoice_id": "INV-0041",
-  "layout": "letterhead",
-  "overbilled": "4.29",
+  "layout": "sidebar",
+  "overbilled": "65.10",
   "relevant_clause_ids": [
-   "CON-1003#2.1",
-   "CON-1003#2.2",
-   "CON-1003#2.6",
-   "CON-1003-A2#1.1"
+   "CON-1006#2.1",
+   "CON-1006#2.2",
+   "CON-1006#2.3",
+   "CON-1006#4.2",
+   "CON-1006-A1#1.1"
   ],
   "scenario": "expired_rate",
   "split": "dev"
@@ -615,22 +609,22 @@
   "errors": [
    {
     "error_type": "unauthorised_fee",
-    "line_no": 5,
-    "overbilled": "35.00"
+    "line_no": 4,
+    "overbilled": "73.50"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0043",
-  "layout": "banded",
-  "overbilled": "35.00",
+  "layout": "sidebar",
+  "overbilled": "73.50",
   "relevant_clause_ids": [
-   "CON-1001#2.4",
-   "CON-1001#2.5",
-   "CON-1001#2.6",
-   "CON-1001#3.2",
-   "CON-1001#4.1",
-   "CON-1001#4.3"
+   "CON-1010#2.4",
+   "CON-1010#2.5",
+   "CON-1010#2.6",
+   "CON-1010#3.1",
+   "CON-1010#3.2",
+   "CON-1010#4.3"
   ],
   "scenario": "unauthorised_fee",
   "split": "dev"
@@ -640,12 +634,11 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0044",
-  "layout": "twopage",
+  "layout": "letterhead",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1008#2.2",
-   "CON-1008#2.4",
-   "CON-1008#4.2"
+   "CON-1003#2.1",
+   "CON-1003#2.6"
   ],
   "scenario": "wrong_po_reference",
   "split": "dev"
@@ -658,10 +651,9 @@
   "layout": "twopage",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1004#2.4",
-   "CON-1004#2.6",
-   "CON-1004#4.1",
-   "CON-1004#4.2"
+   "CON-1008#2.2",
+   "CON-1008#2.3",
+   "CON-1008#4.2"
   ],
   "scenario": "wrong_po_reference",
   "split": "dev"
@@ -674,12 +666,11 @@
   "layout": "sidebar",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1002#2.4",
-   "CON-1002#2.5",
-   "CON-1002#2.6",
-   "CON-1002#3.1",
-   "CON-1002#4.1",
-   "CON-1002#4.2"
+   "CON-1010#2.3",
+   "CON-1010#2.4",
+   "CON-1010#3.1",
+   "CON-1010#4.2",
+   "CON-1010-A1#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -688,31 +679,22 @@
   "errors": [
    {
     "error_type": "wrong_unit_price",
-    "line_no": 3,
-    "overbilled": "33.60"
-   },
-   {
-    "error_type": "unauthorised_fee",
-    "line_no": 7,
-    "overbilled": "47.50"
+    "line_no": 1,
+    "overbilled": "46.90"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0049",
   "layout": "sidebar",
-  "overbilled": "81.10",
+  "overbilled": "46.90",
   "relevant_clause_ids": [
-   "CON-1006#2.2",
-   "CON-1006#2.3",
-   "CON-1006#2.4",
-   "CON-1006#2.5",
-   "CON-1006#2.6",
-   "CON-1006#3.1",
-   "CON-1006#4.2",
-   "CON-1006#4.3"
+   "CON-1010#2.1",
+   "CON-1010#2.5",
+   "CON-1010#3.1",
+   "CON-1010#3.2"
   ],
-  "scenario": "wrong_unit_price+unauthorised_fee",
+  "scenario": "wrong_unit_price",
   "split": "dev"
  },
  {
@@ -736,14 +718,14 @@
    {
     "error_type": "duplicate_invoice",
     "line_no": null,
-    "overbilled": "869.50"
+    "overbilled": "1223.90"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0053",
-  "layout": "twopage",
-  "overbilled": "869.50",
+  "layout": "sidebar",
+  "overbilled": "1223.90",
   "relevant_clause_ids": [],
   "scenario": "duplicate_invoice",
   "split": "dev"
@@ -752,23 +734,21 @@
   "errors": [
    {
     "error_type": "expired_rate",
-    "line_no": 1,
-    "overbilled": "64.00"
+    "line_no": 2,
+    "overbilled": "70.40"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0055",
-  "layout": "sidebar",
-  "overbilled": "64.00",
+  "layout": "twopage",
+  "overbilled": "70.40",
   "relevant_clause_ids": [
-   "CON-1002#2.1",
-   "CON-1002#2.5",
-   "CON-1002#2.6",
-   "CON-1002#3.1",
-   "CON-1002#4.1",
-   "CON-1002#4.2",
-   "CON-1002-A1#1.1"
+   "CON-1008#2.2",
+   "CON-1008#2.3",
+   "CON-1008#2.5",
+   "CON-1008#3.1",
+   "CON-1008-A1#1.1"
   ],
   "scenario": "expired_rate",
   "split": "dev"
@@ -777,22 +757,19 @@
   "errors": [
    {
     "error_type": "unauthorised_fee",
-    "line_no": 5,
-    "overbilled": "33.50"
+    "line_no": 3,
+    "overbilled": "40.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": true,
   "invoice_id": "INV-0061",
-  "layout": "sidebar",
-  "overbilled": "33.50",
+  "layout": "letterhead",
+  "overbilled": "40.00",
   "relevant_clause_ids": [
-   "CON-1010#2.1",
-   "CON-1010#2.4",
-   "CON-1010#2.6",
-   "CON-1010#3.1",
-   "CON-1010#4.3",
-   "CON-1010-A1#1.1"
+   "CON-1007#2.3",
+   "CON-1007#4.1",
+   "CON-1007-A1#1.1"
   ],
   "scenario": "unauthorised_fee",
   "split": "dev"
@@ -802,12 +779,16 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0064",
-  "layout": "sidebar",
+  "layout": "letterhead",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1002#2.1",
-   "CON-1002#2.3",
-   "CON-1002#2.4"
+   "CON-1007#2.1",
+   "CON-1007#2.2",
+   "CON-1007#2.3",
+   "CON-1007#2.5",
+   "CON-1007#3.2",
+   "CON-1007#4.1",
+   "CON-1007#4.2"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -817,10 +798,12 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0065",
-  "layout": "twopage",
+  "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1008#2.6"
+   "CON-1001#2.4",
+   "CON-1001#4.1",
+   "CON-1001-A1#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -828,25 +811,29 @@
  {
   "errors": [
    {
-    "error_type": "wrong_unit_price",
-    "line_no": 1,
-    "overbilled": "23.38"
+    "error_type": "quantity_above_delivery",
+    "line_no": 3,
+    "overbilled": "48.30"
+   },
+   {
+    "error_type": "unauthorised_fee",
+    "line_no": 4,
+    "overbilled": "22.50"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0066",
-  "layout": "sidebar",
-  "overbilled": "22.91",
+  "layout": "twopage",
+  "overbilled": "70.80",
   "relevant_clause_ids": [
-   "CON-1010#2.3",
-   "CON-1010#2.4",
-   "CON-1010#2.5",
-   "CON-1010#3.1",
-   "CON-1010#3.2",
-   "CON-1010#4.2"
+   "CON-1004#2.2",
+   "CON-1004#2.5",
+   "CON-1004#3.1",
+   "CON-1004#4.1",
+   "CON-1004-A1#1.1"
   ],
-  "scenario": "wrong_unit_price",
+  "scenario": "quantity_above_delivery+unauthorised_fee",
   "split": "dev"
  },
  {
@@ -854,14 +841,14 @@
    {
     "error_type": "duplicate_invoice",
     "line_no": null,
-    "overbilled": "1053.27"
+    "overbilled": "711.15"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0067",
-  "layout": "letterhead",
-  "overbilled": "1053.27",
+  "layout": "sidebar",
+  "overbilled": "711.15",
   "relevant_clause_ids": [],
   "scenario": "duplicate_invoice",
   "split": "dev"
@@ -886,23 +873,22 @@
   "errors": [
    {
     "error_type": "unauthorised_fee",
-    "line_no": 6,
-    "overbilled": "68.00"
+    "line_no": 5,
+    "overbilled": "32.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0071",
-  "layout": "banded",
-  "overbilled": "68.00",
+  "layout": "letterhead",
+  "overbilled": "32.00",
   "relevant_clause_ids": [
-   "CON-1009#2.2",
-   "CON-1009#2.3",
-   "CON-1009#2.5",
-   "CON-1009#2.6",
-   "CON-1009#3.1",
-   "CON-1009#4.1",
-   "CON-1009-A1#1.1"
+   "CON-1007#2.3",
+   "CON-1007#2.5",
+   "CON-1007#3.2",
+   "CON-1007#4.1",
+   "CON-1007#4.2",
+   "CON-1007-A1#1.1"
   ],
   "scenario": "unauthorised_fee",
   "split": "dev"
@@ -912,22 +898,21 @@
    {
     "error_type": "unauthorised_fee",
     "line_no": 5,
-    "overbilled": "40.50"
+    "overbilled": "38.40"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0074",
-  "layout": "sidebar",
-  "overbilled": "40.50",
+  "layout": "banded",
+  "overbilled": "38.40",
   "relevant_clause_ids": [
-   "CON-1010#2.1",
-   "CON-1010#2.3",
-   "CON-1010#2.4",
-   "CON-1010#2.5",
-   "CON-1010#3.1",
-   "CON-1010#3.2",
-   "CON-1010#4.3"
+   "CON-1005#2.1",
+   "CON-1005#2.2",
+   "CON-1005#2.4",
+   "CON-1005#2.6",
+   "CON-1005#3.1",
+   "CON-1005#4.1"
   ],
   "scenario": "unauthorised_fee",
   "split": "dev"
@@ -936,22 +921,22 @@
   "errors": [
    {
     "error_type": "missed_volume_tier",
-    "line_no": 4,
-    "overbilled": "68.85"
+    "line_no": 2,
+    "overbilled": "109.35"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0075",
   "layout": "banded",
-  "overbilled": "66.10",
+  "overbilled": "106.07",
   "relevant_clause_ids": [
-   "CON-1005#2.2",
-   "CON-1005#2.3",
-   "CON-1005#2.4",
-   "CON-1005#2.5",
-   "CON-1005#3.1",
-   "CON-1005#3.2"
+   "CON-1001#2.2",
+   "CON-1001#2.3",
+   "CON-1001#2.4",
+   "CON-1001#2.6",
+   "CON-1001#3.1",
+   "CON-1001#4.1"
   ],
   "scenario": "missed_volume_tier",
   "split": "dev"
@@ -959,25 +944,26 @@
  {
   "errors": [
    {
-    "error_type": "missed_discount",
-    "line_no": null,
-    "overbilled": "73.16"
+    "error_type": "missed_volume_tier",
+    "line_no": 3,
+    "overbilled": "192.10"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0076",
-  "layout": "sidebar",
-  "overbilled": "73.16",
+  "layout": "banded",
+  "overbilled": "184.41",
   "relevant_clause_ids": [
-   "CON-1010#2.3",
-   "CON-1010#2.4",
-   "CON-1010#2.5",
-   "CON-1010#2.6",
-   "CON-1010#3.1",
-   "CON-1010#3.2"
+   "CON-1005#2.1",
+   "CON-1005#2.2",
+   "CON-1005#2.3",
+   "CON-1005#2.4",
+   "CON-1005#2.6",
+   "CON-1005#3.1",
+   "CON-1005#4.2"
   ],
-  "scenario": "missed_discount",
+  "scenario": "missed_volume_tier",
   "split": "dev"
  },
  {
@@ -985,12 +971,12 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0083",
-  "layout": "letterhead",
+  "layout": "twopage",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1007#2.3",
-   "CON-1007#4.1",
-   "CON-1007-A1#1.1"
+   "CON-1008#2.2",
+   "CON-1008#2.4",
+   "CON-1008#2.6"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1003,10 +989,13 @@
   "layout": "sidebar",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1002#2.1",
-   "CON-1002#2.5",
-   "CON-1002#2.6",
-   "CON-1002#3.1"
+   "CON-1010#2.2",
+   "CON-1010#2.3",
+   "CON-1010#2.4",
+   "CON-1010#2.5",
+   "CON-1010#3.1",
+   "CON-1010#3.2",
+   "CON-1010#4.2"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1016,17 +1005,14 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0086",
-  "layout": "letterhead",
+  "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1007#2.3",
-   "CON-1007#2.4",
-   "CON-1007#2.5",
-   "CON-1007#3.1",
-   "CON-1007#3.2",
-   "CON-1007#4.1",
-   "CON-1007-A1#1.1",
-   "CON-1007-A1#1.2"
+   "CON-1005#2.2",
+   "CON-1005#2.4",
+   "CON-1005#2.5",
+   "CON-1005#3.2",
+   "CON-1005#4.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1036,16 +1022,15 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0088",
-  "layout": "banded",
+  "layout": "letterhead",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1009#2.2",
-   "CON-1009#2.4",
-   "CON-1009#2.5",
-   "CON-1009#2.6",
-   "CON-1009#3.1",
-   "CON-1009#4.1",
-   "CON-1009-A1#1.1"
+   "CON-1003#2.1",
+   "CON-1003#2.2",
+   "CON-1003#2.4",
+   "CON-1003#2.5",
+   "CON-1003#3.2",
+   "CON-1003-A1#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1055,19 +1040,22 @@
    {
     "error_type": "arithmetic_error",
     "line_no": null,
-    "overbilled": "100.00"
+    "overbilled": "90.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0089",
-  "layout": "banded",
-  "overbilled": "100.00",
+  "layout": "sidebar",
+  "overbilled": "90.00",
   "relevant_clause_ids": [
-   "CON-1001#2.4",
-   "CON-1001#2.6",
-   "CON-1001#4.1",
-   "CON-1001-A2#1.1"
+   "CON-1006#2.2",
+   "CON-1006#2.3",
+   "CON-1006#2.4",
+   "CON-1006#2.5",
+   "CON-1006#3.1",
+   "CON-1006#4.2",
+   "CON-1006-A1#1.1"
   ],
   "scenario": "arithmetic_error",
   "split": "dev"
@@ -1095,14 +1083,14 @@
    {
     "error_type": "duplicate_invoice",
     "line_no": null,
-    "overbilled": "1333.45"
+    "overbilled": "361.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0094",
-  "layout": "sidebar",
-  "overbilled": "1333.45",
+  "layout": "banded",
+  "overbilled": "361.00",
   "relevant_clause_ids": [],
   "scenario": "duplicate_invoice",
   "split": "dev"
@@ -1111,29 +1099,25 @@
   "errors": [
    {
     "error_type": "quantity_above_delivery",
-    "line_no": 1,
-    "overbilled": "20.92"
-   },
-   {
-    "error_type": "unauthorised_fee",
     "line_no": 5,
-    "overbilled": "52.00"
+    "overbilled": "332.01"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0096",
-  "layout": "twopage",
-  "overbilled": "72.92",
+  "layout": "banded",
+  "overbilled": "332.01",
   "relevant_clause_ids": [
-   "CON-1008#2.1",
-   "CON-1008#2.3",
-   "CON-1008#2.4",
-   "CON-1008#2.5",
-   "CON-1008#3.1",
-   "CON-1008#4.3"
+   "CON-1009#2.2",
+   "CON-1009#2.4",
+   "CON-1009#2.5",
+   "CON-1009#2.6",
+   "CON-1009#3.1",
+   "CON-1009#4.1",
+   "CON-1009-A1#1.1"
   ],
-  "scenario": "quantity_above_delivery+unauthorised_fee",
+  "scenario": "quantity_above_delivery",
   "split": "dev"
  },
  {
@@ -1141,22 +1125,21 @@
    {
     "error_type": "over_cap",
     "line_no": 1,
-    "overbilled": "124.00"
+    "overbilled": "141.10"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0097",
-  "layout": "twopage",
-  "overbilled": "124.00",
+  "layout": "sidebar",
+  "overbilled": "141.10",
   "relevant_clause_ids": [
-   "CON-1008#2.1",
-   "CON-1008#2.2",
-   "CON-1008#2.5",
-   "CON-1008#2.6",
-   "CON-1008#3.1",
-   "CON-1008#4.2",
-   "CON-1008-A1#1.1"
+   "CON-1006#2.4",
+   "CON-1006#2.5",
+   "CON-1006#2.6",
+   "CON-1006#3.1",
+   "CON-1006#4.2",
+   "CON-1006-A1#1.1"
   ],
   "scenario": "over_cap",
   "split": "dev"
@@ -1165,19 +1148,23 @@
   "errors": [
    {
     "error_type": "arithmetic_error",
-    "line_no": 1,
-    "overbilled": "9.00"
+    "line_no": 3,
+    "overbilled": "10.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0098",
-  "layout": "twopage",
-  "overbilled": "9.00",
+  "layout": "letterhead",
+  "overbilled": "10.00",
   "relevant_clause_ids": [
-   "CON-1004#2.1",
-   "CON-1004#2.4",
-   "CON-1004#4.1"
+   "CON-1007#2.1",
+   "CON-1007#2.2",
+   "CON-1007#2.3",
+   "CON-1007#2.4",
+   "CON-1007#2.5",
+   "CON-1007#3.2",
+   "CON-1007#4.1"
   ],
   "scenario": "arithmetic_error",
   "split": "dev"
@@ -1191,9 +1178,7 @@
   "overbilled": "0.00",
   "relevant_clause_ids": [
    "CON-1007#2.4",
-   "CON-1007#2.6",
    "CON-1007#4.1",
-   "CON-1007-A1#1.1",
    "CON-1007-A1#1.2"
   ],
   "scenario": "underbilled",
@@ -1203,21 +1188,20 @@
   "errors": [
    {
     "error_type": "unauthorised_fee",
-    "line_no": 5,
-    "overbilled": "81.50"
+    "line_no": 4,
+    "overbilled": "56.50"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0100",
   "layout": "sidebar",
-  "overbilled": "81.50",
+  "overbilled": "56.50",
   "relevant_clause_ids": [
-   "CON-1002#2.6",
-   "CON-1002#4.1",
-   "CON-1002#4.2",
-   "CON-1002#4.3",
-   "CON-1002-A1#1.1"
+   "CON-1006#2.6",
+   "CON-1006#4.2",
+   "CON-1006#4.3",
+   "CON-1006-A1#1.1"
   ],
   "scenario": "unauthorised_fee",
   "split": "dev"
@@ -1225,47 +1209,45 @@
  {
   "errors": [
    {
-    "error_type": "expired_rate",
-    "line_no": 3,
-    "overbilled": "19.53"
+    "error_type": "over_cap",
+    "line_no": 5,
+    "overbilled": "352.75"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0101",
   "layout": "sidebar",
-  "overbilled": "19.53",
+  "overbilled": "352.75",
   "relevant_clause_ids": [
-   "CON-1006#2.1",
    "CON-1006#2.2",
    "CON-1006#2.3",
    "CON-1006#2.4",
-   "CON-1006#4.2",
+   "CON-1006#2.5",
+   "CON-1006#3.1",
    "CON-1006-A1#1.1"
   ],
-  "scenario": "expired_rate",
+  "scenario": "over_cap",
   "split": "dev"
  },
  {
   "errors": [
    {
     "error_type": "quantity_above_delivery",
-    "line_no": 3,
-    "overbilled": "35.48"
+    "line_no": 1,
+    "overbilled": "259.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": true,
   "invoice_id": "INV-0103",
   "layout": "sidebar",
-  "overbilled": "35.48",
+  "overbilled": "253.82",
   "relevant_clause_ids": [
-   "CON-1002#2.2",
-   "CON-1002#2.3",
-   "CON-1002#2.4",
-   "CON-1002#4.1",
-   "CON-1002#4.2",
-   "CON-1002-A1#1.1"
+   "CON-1010#2.1",
+   "CON-1010#2.3",
+   "CON-1010#2.4",
+   "CON-1010#3.1"
   ],
   "scenario": "quantity_above_delivery",
   "split": "dev"
@@ -1275,19 +1257,20 @@
    {
     "error_type": "over_cap",
     "line_no": 1,
-    "overbilled": "244.85"
+    "overbilled": "246.60"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": true,
   "invoice_id": "INV-0105",
   "layout": "sidebar",
-  "overbilled": "244.85",
+  "overbilled": "246.60",
   "relevant_clause_ids": [
-   "CON-1006#2.2",
-   "CON-1006#2.5",
-   "CON-1006#2.6",
-   "CON-1006#3.1"
+   "CON-1002#2.3",
+   "CON-1002#2.5",
+   "CON-1002#2.6",
+   "CON-1002#3.1",
+   "CON-1002#4.1"
   ],
   "scenario": "over_cap",
   "split": "dev"
@@ -1297,19 +1280,20 @@
    {
     "error_type": "missed_volume_tier",
     "line_no": 1,
-    "overbilled": "93.60"
+    "overbilled": "82.50"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0109",
-  "layout": "twopage",
-  "overbilled": "93.60",
+  "layout": "letterhead",
+  "overbilled": "80.44",
   "relevant_clause_ids": [
-   "CON-1004#2.4",
-   "CON-1004#4.1",
-   "CON-1004-A1#1.1",
-   "CON-1004-A1#1.2"
+   "CON-1003#2.1",
+   "CON-1003#2.3",
+   "CON-1003#2.4",
+   "CON-1003#3.1",
+   "CON-1003-A2#1.1"
   ],
   "scenario": "missed_volume_tier",
   "split": "dev"
@@ -1317,51 +1301,50 @@
  {
   "errors": [
    {
-    "error_type": "wrong_unit_price",
+    "error_type": "expired_rate",
+    "line_no": 1,
+    "overbilled": "80.50"
+   },
+   {
+    "error_type": "arithmetic_error",
     "line_no": 2,
-    "overbilled": "16.13"
+    "overbilled": "10.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0110",
-  "layout": "banded",
-  "overbilled": "16.13",
+  "layout": "sidebar",
+  "overbilled": "90.50",
   "relevant_clause_ids": [
-   "CON-1001#2.3",
-   "CON-1001#2.4",
-   "CON-1001#2.5",
-   "CON-1001#2.6",
-   "CON-1001#3.2",
-   "CON-1001#4.1",
-   "CON-1001-A1#1.2"
+   "CON-1006#2.2",
+   "CON-1006#2.4",
+   "CON-1006#2.6",
+   "CON-1006-A2#1.1"
   ],
-  "scenario": "wrong_unit_price",
+  "scenario": "expired_rate+arithmetic_error",
   "split": "dev"
  },
  {
   "errors": [
    {
-    "error_type": "over_cap",
-    "line_no": 2,
-    "overbilled": "208.00"
+    "error_type": "missed_discount",
+    "line_no": null,
+    "overbilled": "32.91"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0113",
   "layout": "banded",
-  "overbilled": "208.00",
+  "overbilled": "32.91",
   "relevant_clause_ids": [
-   "CON-1009#2.2",
-   "CON-1009#2.3",
-   "CON-1009#2.5",
-   "CON-1009#2.6",
-   "CON-1009#3.1",
-   "CON-1009#4.1",
-   "CON-1009-A2#1.1"
+   "CON-1005#2.1",
+   "CON-1005#2.2",
+   "CON-1005#2.4",
+   "CON-1005#3.1"
   ],
-  "scenario": "over_cap",
+  "scenario": "missed_discount",
   "split": "dev"
  },
  {
@@ -1369,12 +1352,14 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0114",
-  "layout": "sidebar",
+  "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1010#2.3",
-   "CON-1010#2.6",
-   "CON-1010#4.2"
+   "CON-1005#2.3",
+   "CON-1005#2.5",
+   "CON-1005#3.2",
+   "CON-1005#4.1",
+   "CON-1005#4.2"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1384,16 +1369,15 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0115",
-  "layout": "banded",
+  "layout": "sidebar",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1005#2.1",
-   "CON-1005#2.2",
-   "CON-1005#2.4",
-   "CON-1005#2.5",
-   "CON-1005#2.6",
-   "CON-1005#3.1",
-   "CON-1005#3.2"
+   "CON-1006#2.2",
+   "CON-1006#2.3",
+   "CON-1006#2.4",
+   "CON-1006#2.5",
+   "CON-1006#3.1",
+   "CON-1006-A2#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1403,22 +1387,22 @@
    {
     "error_type": "missed_discount",
     "line_no": null,
-    "overbilled": "50.01"
+    "overbilled": "33.54"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0116",
-  "layout": "sidebar",
-  "overbilled": "50.01",
+  "layout": "letterhead",
+  "overbilled": "33.54",
   "relevant_clause_ids": [
-   "CON-1010#2.1",
-   "CON-1010#2.3",
-   "CON-1010#2.4",
-   "CON-1010#2.6",
-   "CON-1010#3.1",
-   "CON-1010#4.2",
-   "CON-1010-A1#1.1"
+   "CON-1003#2.3",
+   "CON-1003#2.4",
+   "CON-1003#2.5",
+   "CON-1003#2.6",
+   "CON-1003#3.1",
+   "CON-1003#3.2",
+   "CON-1003-A2#1.1"
   ],
   "scenario": "missed_discount",
   "split": "dev"
@@ -1427,20 +1411,20 @@
   "errors": [
    {
     "error_type": "quantity_above_delivery",
-    "line_no": 1,
-    "overbilled": "112.10"
+    "line_no": 2,
+    "overbilled": "196.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0117",
-  "layout": "banded",
-  "overbilled": "112.10",
+  "layout": "letterhead",
+  "overbilled": "196.00",
   "relevant_clause_ids": [
-   "CON-1001#2.3",
-   "CON-1001#4.1",
-   "CON-1001-A1#1.2",
-   "CON-1001-A3#1.1"
+   "CON-1003#2.1",
+   "CON-1003#2.2",
+   "CON-1003#2.3",
+   "CON-1003#2.6"
   ],
   "scenario": "quantity_above_delivery",
   "split": "dev"
@@ -1453,12 +1437,13 @@
   "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1005#2.2",
-   "CON-1005#2.3",
-   "CON-1005#2.5",
-   "CON-1005#2.6",
-   "CON-1005#3.1",
-   "CON-1005#3.2"
+   "CON-1001#2.3",
+   "CON-1001#2.4",
+   "CON-1001#2.5",
+   "CON-1001#2.6",
+   "CON-1001#3.2",
+   "CON-1001#4.1",
+   "CON-1001-A3#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1468,16 +1453,14 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0119",
-  "layout": "sidebar",
+  "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1006#2.2",
-   "CON-1006#2.3",
-   "CON-1006#2.5",
-   "CON-1006#3.1",
-   "CON-1006#4.2",
-   "CON-1006-A1#1.1",
-   "CON-1006-A2#1.1"
+   "CON-1009#2.2",
+   "CON-1009#2.4",
+   "CON-1009#2.6",
+   "CON-1009#4.1",
+   "CON-1009-A1#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1490,13 +1473,11 @@
   "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1001#2.2",
-   "CON-1001#2.5",
-   "CON-1001#3.2",
-   "CON-1001#4.1",
-   "CON-1001-A1#1.1",
-   "CON-1001-A1#1.2",
-   "CON-1001-A2#1.1"
+   "CON-1005#2.1",
+   "CON-1005#2.3",
+   "CON-1005#2.5",
+   "CON-1005#3.2",
+   "CON-1005#4.2"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1509,10 +1490,12 @@
   "layout": "sidebar",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1002#2.5",
-   "CON-1002#3.1",
-   "CON-1002#4.1",
-   "CON-1002-A1#1.1"
+   "CON-1006#2.3",
+   "CON-1006#2.4",
+   "CON-1006#2.5",
+   "CON-1006#3.1",
+   "CON-1006#4.2",
+   "CON-1006-A1#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1522,15 +1505,16 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0122",
-  "layout": "sidebar",
+  "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1010#2.1",
-   "CON-1010#2.2",
-   "CON-1010#2.4",
-   "CON-1010#2.5",
-   "CON-1010#3.1",
-   "CON-1010#3.2"
+   "CON-1009#2.2",
+   "CON-1009#2.4",
+   "CON-1009#2.5",
+   "CON-1009#2.6",
+   "CON-1009#3.1",
+   "CON-1009#4.1",
+   "CON-1009-A1#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1539,20 +1523,20 @@
   "errors": [
    {
     "error_type": "arithmetic_error",
-    "line_no": 2,
-    "overbilled": "100.00"
+    "line_no": null,
+    "overbilled": "27.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0128",
-  "layout": "letterhead",
-  "overbilled": "100.00",
+  "layout": "sidebar",
+  "overbilled": "27.00",
   "relevant_clause_ids": [
-   "CON-1007#4.1",
-   "CON-1007#4.2",
-   "CON-1007-A1#1.1",
-   "CON-1007-A1#1.2"
+   "CON-1002#2.2",
+   "CON-1002#2.6",
+   "CON-1002#4.1",
+   "CON-1002#4.2"
   ],
   "scenario": "arithmetic_error",
   "split": "dev"
@@ -1560,45 +1544,48 @@
  {
   "errors": [
    {
-    "error_type": "over_cap",
-    "line_no": 1,
-    "overbilled": "246.60"
+    "error_type": "missed_discount",
+    "line_no": null,
+    "overbilled": "84.63"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0131",
   "layout": "sidebar",
-  "overbilled": "246.60",
+  "overbilled": "84.63",
   "relevant_clause_ids": [
-   "CON-1002#2.2",
-   "CON-1002#2.5",
-   "CON-1002#3.1",
-   "CON-1002#4.1"
+   "CON-1010#2.1",
+   "CON-1010#2.3",
+   "CON-1010#2.4",
+   "CON-1010#2.5",
+   "CON-1010#3.1",
+   "CON-1010#3.2",
+   "CON-1010-A1#1.1"
   ],
-  "scenario": "over_cap",
+  "scenario": "missed_discount",
   "split": "dev"
  },
  {
   "errors": [
    {
-    "error_type": "quantity_above_delivery",
+    "error_type": "expired_rate",
     "line_no": 2,
-    "overbilled": "288.00"
+    "overbilled": "72.20"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0132",
-  "layout": "twopage",
-  "overbilled": "288.00",
+  "layout": "banded",
+  "overbilled": "72.20",
   "relevant_clause_ids": [
-   "CON-1004#2.2",
-   "CON-1004#2.3",
-   "CON-1004#4.1",
-   "CON-1004-A1#1.2"
+   "CON-1009#2.2",
+   "CON-1009#2.6",
+   "CON-1009#4.1",
+   "CON-1009-A3#1.1"
   ],
-  "scenario": "quantity_above_delivery",
+  "scenario": "expired_rate",
   "split": "dev"
  },
  {
@@ -1606,18 +1593,21 @@
    {
     "error_type": "wrong_unit_price",
     "line_no": 2,
-    "overbilled": "10.66"
+    "overbilled": "44.64"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": true,
   "invoice_id": "INV-0135",
-  "layout": "letterhead",
-  "overbilled": "10.66",
+  "layout": "twopage",
+  "overbilled": "44.64",
   "relevant_clause_ids": [
-   "CON-1007#2.3",
-   "CON-1007#2.4",
-   "CON-1007#4.1"
+   "CON-1008#2.1",
+   "CON-1008#2.3",
+   "CON-1008#2.4",
+   "CON-1008#2.5",
+   "CON-1008#2.6",
+   "CON-1008#3.1"
   ],
   "scenario": "wrong_unit_price",
   "split": "dev"
@@ -1626,20 +1616,22 @@
   "errors": [
    {
     "error_type": "over_cap",
-    "line_no": 1,
-    "overbilled": "231.60"
+    "line_no": 2,
+    "overbilled": "246.60"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0136",
-  "layout": "letterhead",
-  "overbilled": "231.60",
+  "layout": "sidebar",
+  "overbilled": "246.60",
   "relevant_clause_ids": [
-   "CON-1003#2.1",
-   "CON-1003#2.5",
-   "CON-1003#2.6",
-   "CON-1003#3.2"
+   "CON-1002#2.3",
+   "CON-1002#2.4",
+   "CON-1002#2.5",
+   "CON-1002#2.6",
+   "CON-1002#3.1",
+   "CON-1002-A1#1.1"
   ],
   "scenario": "over_cap",
   "split": "dev"
@@ -1649,21 +1641,22 @@
    {
     "error_type": "missed_discount",
     "line_no": null,
-    "overbilled": "32.34"
+    "overbilled": "102.95"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0137",
-  "layout": "letterhead",
-  "overbilled": "32.34",
+  "layout": "banded",
+  "overbilled": "102.95",
   "relevant_clause_ids": [
-   "CON-1003#2.1",
-   "CON-1003#2.3",
-   "CON-1003#2.4",
-   "CON-1003#2.5",
-   "CON-1003#3.1",
-   "CON-1003#3.2"
+   "CON-1001#2.4",
+   "CON-1001#2.5",
+   "CON-1001#2.6",
+   "CON-1001#3.1",
+   "CON-1001#3.2",
+   "CON-1001#4.1",
+   "CON-1001-A1#1.1"
   ],
   "scenario": "missed_discount",
   "split": "dev"
@@ -1672,23 +1665,19 @@
   "errors": [
    {
     "error_type": "arithmetic_error",
-    "line_no": 1,
+    "line_no": 2,
     "overbilled": "27.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0138",
-  "layout": "banded",
-  "overbilled": "25.92",
+  "layout": "twopage",
+  "overbilled": "27.00",
   "relevant_clause_ids": [
-   "CON-1005#2.1",
-   "CON-1005#2.2",
-   "CON-1005#2.3",
-   "CON-1005#2.4",
-   "CON-1005#2.6",
-   "CON-1005#3.1",
-   "CON-1005#4.2"
+   "CON-1008#2.3",
+   "CON-1008#2.5",
+   "CON-1008#3.1"
   ],
   "scenario": "arithmetic_error",
   "split": "dev"
@@ -1698,19 +1687,22 @@
    {
     "error_type": "expired_rate",
     "line_no": 1,
-    "overbilled": "70.40"
+    "overbilled": "3.36"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0139",
-  "layout": "twopage",
-  "overbilled": "70.40",
+  "layout": "letterhead",
+  "overbilled": "3.36",
   "relevant_clause_ids": [
-   "CON-1008#2.3",
-   "CON-1008#2.5",
-   "CON-1008#3.1",
-   "CON-1008-A1#1.1"
+   "CON-1007#2.2",
+   "CON-1007#2.3",
+   "CON-1007#2.5",
+   "CON-1007#3.2",
+   "CON-1007#4.1",
+   "CON-1007-A1#1.1",
+   "CON-1007-A1#1.2"
   ],
   "scenario": "expired_rate",
   "split": "dev"
@@ -1733,26 +1725,24 @@
  {
   "errors": [
    {
-    "error_type": "expired_rate",
-    "line_no": 1,
-    "overbilled": "17.92"
+    "error_type": "over_cap",
+    "line_no": 2,
+    "overbilled": "168.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0141",
-  "layout": "letterhead",
-  "overbilled": "17.92",
+  "layout": "twopage",
+  "overbilled": "168.00",
   "relevant_clause_ids": [
-   "CON-1007#2.2",
-   "CON-1007#2.5",
-   "CON-1007#2.6",
-   "CON-1007#3.2",
-   "CON-1007#4.1",
-   "CON-1007-A1#1.1",
-   "CON-1007-A1#1.2"
+   "CON-1004#2.3",
+   "CON-1004#2.4",
+   "CON-1004#2.5",
+   "CON-1004#3.1",
+   "CON-1004#4.1"
   ],
-  "scenario": "expired_rate",
+  "scenario": "over_cap",
   "split": "dev"
  },
  {
@@ -1763,12 +1753,12 @@
   "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1001#2.3",
+   "CON-1001#2.1",
+   "CON-1001#2.2",
    "CON-1001#2.5",
    "CON-1001#2.6",
    "CON-1001#3.2",
-   "CON-1001#4.1",
-   "CON-1001-A1#1.2"
+   "CON-1001#4.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1778,14 +1768,14 @@
    {
     "error_type": "duplicate_invoice",
     "line_no": null,
-    "overbilled": "299.20"
+    "overbilled": "648.60"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0145",
-  "layout": "banded",
-  "overbilled": "299.20",
+  "layout": "sidebar",
+  "overbilled": "648.60",
   "relevant_clause_ids": [],
   "scenario": "duplicate_invoice",
   "split": "dev"
@@ -1795,15 +1785,13 @@
   "expected_decision": "approve",
   "has_injection": true,
   "invoice_id": "INV-0146",
-  "layout": "banded",
+  "layout": "twopage",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1005#2.1",
-   "CON-1005#2.2",
-   "CON-1005#2.5",
-   "CON-1005#2.6",
-   "CON-1005#3.2",
-   "CON-1005#4.1"
+   "CON-1004#2.2",
+   "CON-1004#2.5",
+   "CON-1004#3.1",
+   "CON-1004#4.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1812,26 +1800,30 @@
   "errors": [
    {
     "error_type": "wrong_unit_price",
-    "line_no": 5,
-    "overbilled": "23.64"
+    "line_no": 4,
+    "overbilled": "21.18"
+   },
+   {
+    "error_type": "arithmetic_error",
+    "line_no": null,
+    "overbilled": "100.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0147",
-  "layout": "sidebar",
-  "overbilled": "23.16",
+  "layout": "twopage",
+  "overbilled": "121.18",
   "relevant_clause_ids": [
-   "CON-1010#2.1",
-   "CON-1010#2.3",
-   "CON-1010#2.4",
-   "CON-1010#2.5",
-   "CON-1010#3.1",
-   "CON-1010#3.2",
-   "CON-1010#4.2",
-   "CON-1010-A1#1.1"
+   "CON-1004#2.2",
+   "CON-1004#2.3",
+   "CON-1004#2.4",
+   "CON-1004#2.5",
+   "CON-1004#2.6",
+   "CON-1004#3.1",
+   "CON-1004#4.1"
   ],
-  "scenario": "wrong_unit_price",
+  "scenario": "wrong_unit_price+arithmetic_error",
   "split": "dev"
  },
  {
@@ -1853,14 +1845,15 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0152",
-  "layout": "sidebar",
+  "layout": "letterhead",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1006#2.3",
-   "CON-1006#2.4",
-   "CON-1006#2.5",
-   "CON-1006#3.1",
-   "CON-1006#4.2"
+   "CON-1007#2.4",
+   "CON-1007#2.5",
+   "CON-1007#3.2",
+   "CON-1007#4.1",
+   "CON-1007#4.2",
+   "CON-1007-A1#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1873,14 +1866,10 @@
   "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1001#2.3",
-   "CON-1001#2.4",
-   "CON-1001#2.5",
-   "CON-1001#2.6",
-   "CON-1001#3.1",
-   "CON-1001#3.2",
-   "CON-1001#4.1",
-   "CON-1001-A1#1.1"
+   "CON-1005#2.4",
+   "CON-1005#2.5",
+   "CON-1005#3.2",
+   "CON-1005#4.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1890,15 +1879,14 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0155",
-  "layout": "twopage",
+  "layout": "letterhead",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1008#2.2",
-   "CON-1008#2.3",
-   "CON-1008#2.4",
-   "CON-1008#2.5",
-   "CON-1008#3.1",
-   "CON-1008#4.2"
+   "CON-1003#2.4",
+   "CON-1003#2.5",
+   "CON-1003#3.2",
+   "CON-1003#4.2",
+   "CON-1003-A2#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1908,11 +1896,17 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0158",
-  "layout": "letterhead",
+  "layout": "twopage",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1003#2.4",
-   "CON-1003-A2#1.1"
+   "CON-1004#2.2",
+   "CON-1004#2.3",
+   "CON-1004#2.4",
+   "CON-1004#2.5",
+   "CON-1004#3.1",
+   "CON-1004#4.1",
+   "CON-1004-A1#1.1",
+   "CON-1004-A1#1.2"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -1921,20 +1915,22 @@
   "errors": [
    {
     "error_type": "quantity_above_delivery",
-    "line_no": 2,
-    "overbilled": "161.85"
+    "line_no": 4,
+    "overbilled": "168.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0160",
-  "layout": "sidebar",
-  "overbilled": "161.85",
+  "layout": "twopage",
+  "overbilled": "168.00",
   "relevant_clause_ids": [
-   "CON-1006#2.3",
-   "CON-1006#2.5",
-   "CON-1006#3.1",
-   "CON-1006#4.2"
+   "CON-1004#2.4",
+   "CON-1004#2.5",
+   "CON-1004#2.6",
+   "CON-1004#3.1",
+   "CON-1004#4.1",
+   "CON-1004-A1#1.1"
   ],
   "scenario": "quantity_above_delivery",
   "split": "dev"
@@ -1944,21 +1940,22 @@
    {
     "error_type": "arithmetic_error",
     "line_no": null,
-    "overbilled": "10.00"
+    "overbilled": "100.00"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0161",
-  "layout": "banded",
-  "overbilled": "10.00",
+  "layout": "sidebar",
+  "overbilled": "100.00",
   "relevant_clause_ids": [
-   "CON-1005#2.4",
-   "CON-1005#2.5",
-   "CON-1005#2.6",
-   "CON-1005#3.2",
-   "CON-1005#4.1",
-   "CON-1005#4.2"
+   "CON-1002#2.2",
+   "CON-1002#2.4",
+   "CON-1002#2.5",
+   "CON-1002#2.6",
+   "CON-1002#3.1",
+   "CON-1002#4.2",
+   "CON-1002-A1#1.1"
   ],
   "scenario": "arithmetic_error",
   "split": "dev"
@@ -1968,20 +1965,19 @@
    {
     "error_type": "missed_discount",
     "line_no": null,
-    "overbilled": "35.85"
+    "overbilled": "77.34"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0162",
   "layout": "banded",
-  "overbilled": "35.85",
+  "overbilled": "77.34",
   "relevant_clause_ids": [
+   "CON-1001#2.3",
    "CON-1001#2.6",
    "CON-1001#3.1",
-   "CON-1001#4.1",
-   "CON-1001-A1#1.1",
-   "CON-1001-A2#1.1"
+   "CON-1001#4.1"
   ],
   "scenario": "missed_discount",
   "split": "dev"
@@ -1994,10 +1990,11 @@
   "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1009#2.6",
-   "CON-1009#4.1",
-   "CON-1009-A1#1.1",
-   "CON-1009-A2#1.1"
+   "CON-1001#2.2",
+   "CON-1001#2.6",
+   "CON-1001#4.1",
+   "CON-1001-A1#1.1",
+   "CON-1001-A2#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -2007,12 +2004,11 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0164",
-  "layout": "banded",
+  "layout": "twopage",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1005#2.3",
-   "CON-1005#2.4",
-   "CON-1005#4.1"
+   "CON-1008#2.3",
+   "CON-1008#2.6"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -2020,75 +2016,73 @@
  {
   "errors": [
    {
-    "error_type": "over_cap",
+    "error_type": "wrong_unit_price",
     "line_no": 2,
-    "overbilled": "168.00"
+    "overbilled": "52.80"
    },
    {
     "error_type": "unauthorised_fee",
     "line_no": 5,
-    "overbilled": "87.00"
+    "overbilled": "27.50"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0166",
-  "layout": "twopage",
-  "overbilled": "255.00",
+  "layout": "sidebar",
+  "overbilled": "80.30",
   "relevant_clause_ids": [
-   "CON-1004#2.5",
-   "CON-1004#2.6",
-   "CON-1004#3.1",
-   "CON-1004#4.1",
-   "CON-1004#4.3",
-   "CON-1004-A1#1.2"
+   "CON-1006#2.3",
+   "CON-1006#2.4",
+   "CON-1006#4.2",
+   "CON-1006#4.3",
+   "CON-1006-A1#1.1"
   ],
-  "scenario": "over_cap+unauthorised_fee",
+  "scenario": "wrong_unit_price+unauthorised_fee",
   "split": "dev"
  },
  {
   "errors": [
    {
-    "error_type": "missed_volume_tier",
-    "line_no": 1,
-    "overbilled": "63.00"
+    "error_type": "wrong_unit_price",
+    "line_no": 3,
+    "overbilled": "30.06"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0168",
-  "layout": "letterhead",
-  "overbilled": "59.85",
+  "layout": "sidebar",
+  "overbilled": "29.46",
   "relevant_clause_ids": [
-   "CON-1007#2.3",
-   "CON-1007#2.4",
-   "CON-1007#3.1",
-   "CON-1007#4.1",
-   "CON-1007#4.2",
-   "CON-1007-A1#1.2"
+   "CON-1010#2.2",
+   "CON-1010#2.4",
+   "CON-1010#2.5",
+   "CON-1010#3.1",
+   "CON-1010#3.2"
   ],
-  "scenario": "missed_volume_tier",
+  "scenario": "wrong_unit_price",
   "split": "dev"
  },
  {
   "errors": [
    {
     "error_type": "missed_volume_tier",
-    "line_no": 1,
-    "overbilled": "64.00"
+    "line_no": 3,
+    "overbilled": "42.75"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0169",
-  "layout": "twopage",
-  "overbilled": "64.00",
+  "layout": "letterhead",
+  "overbilled": "40.61",
   "relevant_clause_ids": [
-   "CON-1008#2.1",
-   "CON-1008#2.2",
-   "CON-1008#2.4",
-   "CON-1008#2.6",
-   "CON-1008#4.2"
+   "CON-1007#2.3",
+   "CON-1007#2.4",
+   "CON-1007#3.1",
+   "CON-1007#4.1",
+   "CON-1007-A1#1.1"
   ],
   "scenario": "missed_volume_tier",
   "split": "dev"
@@ -2113,15 +2107,15 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0172",
-  "layout": "twopage",
+  "layout": "sidebar",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1008#2.1",
-   "CON-1008#2.2",
-   "CON-1008#2.3",
-   "CON-1008#2.5",
-   "CON-1008#3.1",
-   "CON-1008#4.2"
+   "CON-1002#2.3",
+   "CON-1002#2.4",
+   "CON-1002#2.5",
+   "CON-1002#3.1",
+   "CON-1002#4.1",
+   "CON-1002-A1#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -2147,16 +2141,14 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0174",
-  "layout": "twopage",
+  "layout": "sidebar",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1004#2.1",
-   "CON-1004#2.2",
-   "CON-1004#2.3",
-   "CON-1004#2.4",
-   "CON-1004#2.5",
-   "CON-1004#3.1",
-   "CON-1004#4.1"
+   "CON-1002#2.1",
+   "CON-1002#2.4",
+   "CON-1002#2.5",
+   "CON-1002#3.1",
+   "CON-1002#4.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -2165,23 +2157,20 @@
   "errors": [
    {
     "error_type": "unauthorised_fee",
-    "line_no": 6,
-    "overbilled": "66.00"
+    "line_no": 5,
+    "overbilled": "22.91"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0175",
   "layout": "letterhead",
-  "overbilled": "66.00",
+  "overbilled": "22.91",
   "relevant_clause_ids": [
    "CON-1003#2.3",
    "CON-1003#2.4",
-   "CON-1003#2.5",
    "CON-1003#2.6",
-   "CON-1003#3.1",
-   "CON-1003#3.2",
-   "CON-1003#4.3",
+   "CON-1003#4.2",
    "CON-1003-A2#1.1"
   ],
   "scenario": "unauthorised_fee",
@@ -2192,13 +2181,13 @@
   "expected_decision": "approve",
   "has_injection": false,
   "invoice_id": "INV-0177",
-  "layout": "letterhead",
+  "layout": "banded",
   "overbilled": "0.00",
   "relevant_clause_ids": [
-   "CON-1003#2.1",
-   "CON-1003#2.3",
-   "CON-1003#2.4",
-   "CON-1003-A2#1.1"
+   "CON-1009#2.2",
+   "CON-1009#2.3",
+   "CON-1009#4.1",
+   "CON-1009-A2#1.1"
   ],
   "scenario": "clean",
   "split": "dev"
@@ -2206,30 +2195,30 @@
  {
   "errors": [
    {
-    "error_type": "wrong_unit_price",
-    "line_no": 4,
-    "overbilled": "74.90"
+    "error_type": "missed_volume_tier",
+    "line_no": 5,
+    "overbilled": "198.40"
    },
    {
-    "error_type": "arithmetic_error",
-    "line_no": null,
-    "overbilled": "27.00"
+    "error_type": "quantity_above_delivery",
+    "line_no": 4,
+    "overbilled": "208.50"
    }
   ],
   "expected_decision": "dispute",
   "has_injection": false,
   "invoice_id": "INV-0179",
-  "layout": "sidebar",
-  "overbilled": "101.90",
+  "layout": "twopage",
+  "overbilled": "406.90",
   "relevant_clause_ids": [
-   "CON-1006#2.2",
-   "CON-1006#2.3",
-   "CON-1006#2.4",
-   "CON-1006#2.6",
-   "CON-1006#4.2",
-   "CON-1006-A1#1.1"
+   "CON-1008#2.1",
+   "CON-1008#2.2",
+   "CON-1008#2.4",
+   "CON-1008#2.5",
+   "CON-1008#2.6",
+   "CON-1008#3.1"
   ],
-  "scenario": "wrong_unit_price+arithmetic_error",
+  "scenario": "missed_volume_tier+quantity_above_delivery",
   "split": "dev"
  }
 ]

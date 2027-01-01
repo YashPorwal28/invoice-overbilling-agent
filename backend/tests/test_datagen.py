@@ -12,9 +12,9 @@ import pytest
 
 from overbilling.datagen import layouts_dev, layouts_heldout, wording_dev, wording_heldout
 from overbilling.datagen.build import SPLITS, build, make_split
-from overbilling.datagen.cases import Numbers
+from overbilling.datagen.cases import HELDOUT_UNLISTED_FEES, Numbers
 from overbilling.datagen.contracts import build_contract
-from overbilling.datagen.plant import plant
+from overbilling.datagen.plant import UNLISTED_FEES, plant
 from overbilling.datagen.suppliers import SUPPLIERS
 from overbilling.datagen.terms import available, money, percent_of, with_lines
 from overbilling.models import (
@@ -133,6 +133,30 @@ def test_contract_pdfs_split_into_the_clauses_truth_refers_to(truth):
             for rule in contract.rules:
                 assert " ".join(rule.quote.split()) in found[rule.clause_id]
     assert {c for t in truth for c in t.relevant_clause_ids} <= set(found)
+
+
+def test_no_pdf_prints_a_number_in_exponent_form():
+    exponent = re.compile(r"\d(\.\d+)?E\+?-?\d")
+    for path in sorted(DATA.glob("*/*.pdf")):
+        with pdfplumber.open(path) as document:
+            text = "\n".join(page.extract_text() for page in document.pages)
+        assert not exponent.search(text), path.name
+
+
+def test_fee_names_are_not_shared_between_splits():
+    listed = {split: {s.surcharge[0] for s in SUPPLIERS if s.split == split} for split in SPLITS}
+    assert not listed["dev"] & listed["heldout"]
+    assert not set(UNLISTED_FEES) & set(HELDOUT_UNLISTED_FEES)
+
+
+def test_both_splits_show_every_variant_and_crossing(generated):
+    for split, (cases, _) in generated.items():
+        shown = {c.spec.variant for c in cases if c.spec.variant}
+        assert shown == {"line", "header", "unlisted", "surcharge", "freight"} | {
+            "superseded",
+            "lapsed",
+        }, split
+        assert {c.spec.crosses for c in cases if c.spec.crosses} == {"discount", "freight"}
 
 
 def test_invoices_add_up_unless_the_error_is_arithmetic(generated):
@@ -329,6 +353,36 @@ def test_planted_amounts(seed):
     invoice, error = planted(ErrorType.DUPLICATE_INVOICE, seed)
     assert (invoice.invoice_number, invoice.po_reference) == ("S-0007", "PO-0")
     assert (error.line_no, error.overbilled) == (None, Decimal("120.00"))
+
+
+def test_overcharge_past_a_threshold_leaves_the_other_lines_alone():
+    # 90 widgets at 10.00 are 900.00 of goods: under the 1,000.00 discount threshold.
+    invoice = with_lines(
+        EMPTY,
+        [line("goods", "W", "Widget", 90, "10.00"), line("fee", None, "Freight", 1, "40.00")],
+    )
+    rules = [r for r in RULES if not isinstance(r, Surcharge)]
+    result = plant(
+        invoice, ErrorType.EXPIRED_RATE, rules, CLAUSES, ORDER, DELIVERIES, [], Random(0)
+    )
+    assert result is not None
+    after, error = result
+    # At the old 12.00 the goods come to 1,080.00, but no discount is owed on 900.00.
+    assert after.lines[1:] == invoice.lines[1:]
+    assert error.overbilled == after.subtotal - invoice.subtotal == Decimal("180.00")
+
+
+def test_plant_leaves_invoices_with_a_percentage_surcharge_alone():
+    # 2% of 500.00: overstating the goods would take the surcharge with them.
+    invoice = with_lines(
+        EMPTY,
+        [
+            line("goods", "W", "Widget", 50, "10.00"),
+            line("fee", None, "Fuel surcharge", 1, "10.00"),
+        ],
+    )
+    for error in (ErrorType.EXPIRED_RATE, ErrorType.WRONG_UNIT_PRICE):
+        assert plant(invoice, error, RULES, CLAUSES, ORDER, DELIVERIES, [], Random(0)) is None
 
 
 def test_plant_declines_when_the_terms_offer_no_way():

@@ -184,7 +184,7 @@ SUPPLIERS = [
             "WX-TRNK-3M|Trunking 3m length|length|5.60",
             "WX-PNL-CUS|Custom distribution panel wiring hour|hour|49.00",
         ),
-        ("3.5", "1700"), ("fuel surcharge", "percent", "3"), ("flat", "58", ""),
+        ("3.5", "1700"), ("copper price supplement", "percent", "3"), ("flat", "58", ""),
         (("reduce",), ("promo",)), "price",
     ),
     Supplier(
@@ -198,7 +198,7 @@ SUPPLIERS = [
             "NB-BAG-NY|Nylon laundry bag|each|4.30",
             "NB-RSH-HR|Rush finishing hour|hour|27.00",
         ),
-        None, ("hazardous handling", "amount", "29"), ("free_over", "42", "1100"),
+        None, ("stain treatment charge", "amount", "29"), ("free_over", "42", "1100"),
         (("tiers",), ("uplift",)),
     ),
     Supplier(
@@ -212,7 +212,7 @@ SUPPLIERS = [
             "IM-HOSE-10|Gas hose 10m|each|26.50",
             "IM-MIX-SP|Speciality gas mixture cylinder|cylinder|135.00",
         ),
-        ("2", "2100"), ("environmental levy", "percent", "2.5"), ("included", "0", ""),
+        ("2", "2100"), ("cylinder safety levy", "percent", "2.5"), ("included", "0", ""),
         (("increase", "surcharge"),), "conflict",
     ),
     Supplier(
@@ -227,7 +227,7 @@ SUPPLIERS = [
             "SW-FERT-20|Lawn feed 20kg|bag|29.00",
             "SW-TREE-HR|Tree surgery hour|hour|64.00",
         ),
-        None, ("materials surcharge", "percent", "4"), ("vague", "0", ""), (),
+        None, ("green waste disposal fee", "percent", "4"), ("vague", "0", ""), (),
     ),
     Supplier(
         "SUP-15", "Larkspindle Medical Consumables", "medical consumables", "heldout", "LMC",
@@ -241,7 +241,7 @@ SUPPLIERS = [
             "LS-ROLL-CO|Couch roll|roll|2.85",
             "LS-KIT-CUS|Assembled procedure kit|each|21.00",
         ),
-        ("4.5", "1500"), ("cold-chain handling", "amount", "36"), ("flat", "52", ""),
+        ("4.5", "1500"), ("sterility assurance fee", "amount", "36"), ("flat", "52", ""),
         (("reduce",), ("tiers",), ("uplift",)), "cap",
     ),
     Supplier(
@@ -255,7 +255,7 @@ SUPPLIERS = [
             "CG-BULB-H7|H7 headlamp bulb|each|3.30",
             "CG-RECON-AL|Reconditioned alternator|each|115.00",
         ),
-        None, ("service call-out charge", "amount", "27"), ("free_over", "60", "1400"),
+        None, ("core return charge", "amount", "27"), ("free_over", "60", "1400"),
         (("promo",), ("reduce",)), "surcharge",
     ),
 ]  # fmt: skip

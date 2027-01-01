@@ -35,7 +35,7 @@ from overbilling.models import (
 )
 
 BUYER = "Aldergate Holdings Ltd"
-VAGUE_SURCHARGE = "peak season supplement"
+VAGUE_SURCHARGE = {"dev": "peak season supplement", "heldout": "winter demand premium"}
 
 
 @dataclass
@@ -191,7 +191,8 @@ def _rule(kind: type, **values: Any) -> Callable[[str, str], Rule]:
 def _round_quantity(value: Decimal) -> Decimal:
     digits = max(len(str(int(value))) - 2, 0)
     step = Decimal(10) ** digits
-    return max((value / step).to_integral_value() * step, Decimal(2))
+    # int() keeps the result out of exponent notation, which would reach the PDFs.
+    return Decimal(max(int((value / step).to_integral_value() * step), 2))
 
 
 class _Prices:
@@ -340,8 +341,13 @@ def build_contract(supplier: Supplier, index: int, seed: int) -> Contract:
     _add_surcharge(writer, words, index, name, surcharge_mode, Decimal(cap_text))
     if supplier.unclear == "surcharge":
         writer.add(
-            words.vague_surcharge[0](VAGUE_SURCHARGE),
-            _rule(AmbiguousTerm, affects="surcharge", sku=VAGUE_SURCHARGE, reason="no limit"),
+            words.vague_surcharge[0](VAGUE_SURCHARGE[supplier.split]),
+            _rule(
+                AmbiguousTerm,
+                affects="surcharge",
+                sku=VAGUE_SURCHARGE[supplier.split],
+                reason="no limit",
+            ),
         )
     writer.add(words.fee_exclusion[index % len(words.fee_exclusion)], _rule(FeeExclusion))
     if supplier.unclear == "conflict":
