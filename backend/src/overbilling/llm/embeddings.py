@@ -1,6 +1,7 @@
 import hashlib
 import math
 import re
+from contextvars import ContextVar
 
 from langchain_openai import OpenAIEmbeddings
 
@@ -8,6 +9,8 @@ from overbilling.settings import Settings
 
 DIMENSIONS = 1536
 SCRIPTED_MODEL = f"scripted-hash-{DIMENSIONS}"
+# A run sets this to a list to collect the tokens of its embedding calls.
+tokens_used: ContextVar[list[int] | None] = ContextVar("tokens_used", default=None)
 
 
 def embedding_model() -> str:
@@ -26,11 +29,20 @@ def _hashed_bag_of_words(text: str) -> list[float]:
 
 def embed(texts: list[str]) -> list[list[float]]:
     settings = Settings()
+    used = tokens_used.get()
     if settings.provider == "scripted":
+        if used is not None:
+            used.append(0)
         return [_hashed_bag_of_words(text) for text in texts]
     client = OpenAIEmbeddings(
         model=settings.embedding_model,
         dimensions=DIMENSIONS,
         openai_api_key=settings.openai_api_key,
     )
-    return client.embed_documents(texts)
+    # the client underneath, because embed_documents drops the token count
+    response = client.client.create(
+        input=texts, model=settings.embedding_model, dimensions=DIMENSIONS
+    )
+    if used is not None:
+        used.append(response.usage.prompt_tokens)
+    return [item.embedding for item in response.data]
