@@ -16,7 +16,7 @@ on:
       max_cost_usd:
         description: Stop before spending more than this (USD)
         type: string
-        default: "0.50"
+        default: "1.00"
 
 permissions:
   contents: read
