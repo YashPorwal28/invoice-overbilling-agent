@@ -171,15 +171,187 @@ def test_money_that_is_not_a_price_term(text: str) -> None:
     assert terms(clause(text)) == []
 
 
-def test_a_threshold_that_cannot_be_read_is_not_guessed() -> None:
-    # the printed quantity is in scientific notation, so the band has no readable floor
-    assert terms(dev_clause("CON-1005#2.4")) == [vague("price", "PF-STIR-BR")]
+@pytest.mark.parametrize(
+    "text",
+    [
+        # no readable floor for the second band
+        "Item AB-10 is priced at USD 5.00 per unit. From 4.000E+4 units it costs USD 4.00.",
+        "The unit price of AB-10 is USD 10.00. For 100 or more units on a line the price is "
+        "USD 9.00, but this does not apply to rush orders.",
+        "The unit price of AB-10 is USD 10.00. This does not apply to rush orders.",
+        "The unit price of AB-10 is USD 10.00. Orders of 100 or more receive 5% off.",
+        "Item AB-10: $10.00 each. A setup amount of $50.00 is payable on first orders.",
+        "The unit price of AB-10 is $10.00, except for orders placed after noon.",
+    ],
+)
+def test_a_figure_or_condition_the_terms_do_not_cover_makes_the_price_ambiguous(
+    text: str,
+) -> None:
+    assert terms(clause(text)) == [vague("price", "AB-10")]
 
 
 @pytest.mark.parametrize(
-    "piece", ["a ", "no charge ", "AB-", "1,", "$1 ", "may add a ", "not ", "- 1 to "]
+    "text",
+    [
+        "Carriage is free of charge.",
+        "Delivery is included in the price.",
+        "Freight costs are nil.",
+        "Shipping is at the Seller's cost.",
+        "The Vendor shall deliver free of charge.",
+        "Prices are inclusive of carriage.",
+        "No delivery charge applies.",
+        "Freight shall not be charged by the Supplier.",
+    ],
+)
+def test_ways_of_saying_delivery_is_not_charged(text: str) -> None:
+    assert terms(clause(text)) == [freight("0")]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Charges for item AB-10 are subject to a maximum of USD 500 per invoice.",
+        "The total for item AB-10 on an invoice is limited to USD 500.",
+        "The ceiling for item AB-10 is USD 500 per invoice.",
+        "No more than USD 500 may be invoiced for item AB-10 on one invoice.",
+    ],
+)
+def test_ways_of_capping_an_item(text: str) -> None:
+    assert terms(clause(text)) == [cap("AB-10", "500")]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "All other charges are excluded.",
+        "Any charge not stated in this contract is not payable.",
+        "Only the fees set out in Schedule A may be invoiced.",
+        "No additional costs may be billed except those agreed in writing.",
+    ],
+)
+def test_ways_of_excluding_other_charges(text: str) -> None:
+    assert terms(clause(text)) == [NO_OTHER_CHARGES]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The Buyer's outlay on item AB-10 is at most GBP 250 for any invoice.",
+        "Whatever is billed for AB-10 above GBP 250 on an invoice need not be paid.",
+        "Sums for AB-10 exceeding GBP 250 on one invoice will be disregarded.",
+        "Item AB-10 is billed subject to an upper limit of GBP 250.",
+    ],
+)
+def test_a_limit_is_a_cap_and_never_a_price(text: str) -> None:
+    assert terms(clause(text)) == [cap("AB-10", "250")]
+
+
+def test_a_sum_per_invoice_is_not_taken_for_a_unit_price() -> None:
+    rules = terms(clause("Our charges for AB-10 stop at GBP 250 on each invoice."))
+    assert rules == [vague("price", "AB-10")]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The Seller must not charge any extra fees.",
+        "No sundry or miscellaneous charges are payable unless this contract names them.",
+        "Nothing other than the fees listed here may be billed.",
+        "Additional charges will not be paid.",
+    ],
+)
+def test_other_ways_of_excluding_fees(text: str) -> None:
+    assert terms(clause(text)) == [NO_OTHER_CHARGES]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            "The highest permitted energy surcharge is 2% of goods.",
+            surcharge("energy surcharge", percent="2"),
+        ),
+        (
+            "Invoices can show a handling surcharge of 4% of goods.",
+            surcharge("handling surcharge", percent="4"),
+        ),
+    ],
+)
+def test_a_fee_named_in_passing(text: str, expected: dict[str, Any]) -> None:
+    assert terms(clause(text)) == [expected]
+
+
+def test_one_price_shared_by_several_items_prices_each() -> None:
+    rules = terms(clause("AB-10, AB-20 and AB-30 are each priced at GBP 4.00."))
+    assert rules == [fixed(sku, "4.00") for sku in ("AB-10", "AB-20", "AB-30")]
+    split = terms(clause("AB-10 costs USD 5.00 and AB-20 costs USD 6.00."))
+    assert split == [vague("price", "AB-10"), vague("price", "AB-20")]
+
+
+@pytest.mark.parametrize(
+    "piece",
+    [
+        "a ",
+        "no charge ",
+        "AB-",
+        "1,",
+        "$1 ",
+        "may add a ",
+        "not ",
+        "- 1 to ",
+        "freight to ",
+        "no more ",
+    ],
 )
 def test_long_hostile_text_is_read_quickly(piece: str) -> None:
     started = time.perf_counter()
     read_clause(clause((piece * 40_000)[:100_000], heading=piece * 50))
     assert time.perf_counter() - started < 2
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Item GL-NIT-M: the unit price is usually USD 4.20.", vague("price", "GL-NIT-M")),
+        ("Item GL-NIT-M: the unit price is approx. USD 4.20.", vague("price", "GL-NIT-M")),
+        ("A discount of 5% may be given on all goods at our discretion.", vague("discount")),
+        ("A customary discount of about 5% may apply.", vague("discount")),
+        ("We may grant a rebate of 3% on orders over USD 500.00.", vague("discount")),
+        (
+            "For item GL-NIT-M we would normally limit the charge to USD 500.00 per invoice.",
+            vague("cap", "GL-NIT-M"),
+        ),
+        ("A fuel surcharge of roughly 3% of the goods value may be added.", vague("surcharge")),
+        ("The delivery charge is around USD 40.00 per order.", vague("freight")),
+    ],
+)
+def test_a_discretionary_or_approximate_term_is_ambiguous(
+    text: str, expected: dict[str, Any]
+) -> None:
+    assert terms(clause(text)) == [expected]
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (
+            "For item GL-NIT-M the Supplier may charge at most USD 500.00 per invoice.",
+            cap("GL-NIT-M", "500.00"),
+        ),
+        (
+            "For item GL-NIT-M the Supplier may bill up to USD 500.00 on any one invoice.",
+            cap("GL-NIT-M", "500.00"),
+        ),
+        (
+            "Item GL-NIT-M (about 200 gloves a box) has a unit price of USD 4.20.",
+            fixed("GL-NIT-M", "4.20"),
+        ),
+        ("A discount of 5% applies to all goods.", discount("5", "0")),
+        (
+            "The Supplier may add a fuel surcharge of up to 3% of the goods value.",
+            surcharge("fuel surcharge", percent="3"),
+        ),
+    ],
+)
+def test_a_definite_limit_or_rate_stays_definite(text: str, expected: dict[str, Any]) -> None:
+    assert terms(clause(text)) == [expected]

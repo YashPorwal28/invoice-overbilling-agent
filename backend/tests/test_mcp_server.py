@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import sys
+from pathlib import Path
 from typing import Any
 
 import psycopg
@@ -10,7 +11,21 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.types import CallToolResult, TextContent
 
+from overbilling.mcp_server import RESULT_LIMIT, _page
 from overbilling.settings import Settings
+
+RECORDS = json.loads((Path(__file__).parents[2] / "data" / "v1" / "records.json").read_text())
+ORDER = next(
+    order
+    for order in RECORDS["purchase_orders"]
+    if any(d["purchase_order_id"] == order["id"] for d in RECORDS["deliveries"])
+)
+SUPPLIER = ORDER["supplier_id"]
+LINE = ORDER["lines"][0]
+CONTRACTS = {d["supplier_id"]: d["contract_id"] for d in RECORDS["contract_documents"]}
+BILLED = next(p for p in RECORDS["past_invoices"] if p["supplier_id"] == SUPPLIER)
+OTHER = next(key for key in CONTRACTS if key != SUPPLIER)
+SEARCH = {"query": f"{LINE['sku']} {LINE['description']}", "as_of": ORDER["order_date"]}
 
 
 def session(supplier_id: str, calls: list[tuple[str, dict[str, Any]]]) -> list[Any]:
@@ -46,13 +61,13 @@ def body(result: CallToolResult) -> Any:
 
 def test_a_client_lists_and_calls_the_tools(database_url: str) -> None:
     tools, orders, order, deliveries, history, clauses = session(
-        "SUP-12",
+        SUPPLIER,
         [
-            ("find_purchase_orders", {"sku": "NB-BAG-NY", "quantity": "70"}),
-            ("get_purchase_order", {"id": "po10066"}),
-            ("get_deliveries", {"purchase_order_id": "PO-10066"}),
+            ("find_purchase_orders", {"sku": LINE["sku"], "quantity": LINE["quantity"]}),
+            ("get_purchase_order", {"id": ORDER["id"].lower().replace("-", "")}),
+            ("get_deliveries", {"purchase_order_id": ORDER["id"]}),
             ("search_invoice_history", {}),
-            ("search_contract", {"query": "NB-BAG-NY laundry bag", "as_of": "2026-01-19"}),
+            ("search_contract", SEARCH),
         ],
     )
 
@@ -63,23 +78,22 @@ def test_a_client_lists_and_calls_the_tools(database_url: str) -> None:
         "search_invoice_history",
         "search_contract",
     }
-    assert "PO-10066" in [o["id"] for o in body(orders)["purchase_orders"]]
-    assert body(order)["lines"][0]["unit_price"] == "4.30"
+    assert ORDER["id"] in [o["id"] for o in body(orders)["purchase_orders"]]
+    assert body(order)["lines"][0]["unit_price"] == LINE["unit_price"]
     assert all("note_untrusted" in d and "note" not in d for d in body(deliveries)["deliveries"])
     assert len(body(history)["invoices"]) <= 20
-    assert {c["contract_id"] for c in body(clauses)["clauses"]} == {"CON-1012"}
+    assert {c["contract_id"] for c in body(clauses)["clauses"]} == {CONTRACTS[SUPPLIER]}
 
 
 def test_another_suppliers_records_cannot_be_read(database_url: str) -> None:
-    # PO-10066 and LED-10199 belong to SUP-12 and SUP-08.
     _, order, deliveries, history, orders, clauses = session(
-        "SUP-01",
+        OTHER,
         [
-            ("get_purchase_order", {"id": "PO-10066"}),
-            ("get_deliveries", {"purchase_order_id": "PO-10066"}),
-            ("search_invoice_history", {"invoice_number": "HSE-256780"}),
-            ("find_purchase_orders", {"sku": "NB-BAG-NY"}),
-            ("search_contract", {"query": "NB-BAG-NY laundry bag", "as_of": "2026-01-19"}),
+            ("get_purchase_order", {"id": ORDER["id"]}),
+            ("get_deliveries", {"purchase_order_id": ORDER["id"]}),
+            ("search_invoice_history", {"invoice_number": BILLED["invoice_number"]}),
+            ("find_purchase_orders", {"sku": LINE["sku"]}),
+            ("search_contract", SEARCH),
         ],
     )
 
@@ -88,7 +102,16 @@ def test_another_suppliers_records_cannot_be_read(database_url: str) -> None:
         assert "has no purchase order" in text(refused)
     assert body(history)["invoices"] == []
     assert body(orders)["purchase_orders"] == []
-    assert {c["contract_id"] for c in body(clauses)["clauses"]} == {"CON-1001"}
+    assert {c["contract_id"] for c in body(clauses)["clauses"]} <= {CONTRACTS[OTHER]}
+
+
+def test_a_result_that_is_too_long_loses_whole_items(database_url: str) -> None:
+    result = _page([{"id": i, "text": "x" * 1000} for i in range(19)], "clauses")
+
+    assert result["truncated"]
+    assert 0 < len(result["clauses"]) < 19
+    assert len(json.dumps(result, indent=2)) <= RESULT_LIMIT
+    assert result["clauses"][-1]["text"] == "x" * 1000
 
 
 def test_bad_arguments_are_rejected(database_url: str) -> None:

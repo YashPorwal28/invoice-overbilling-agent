@@ -47,6 +47,17 @@ def test_lapsed_returns_only_documents_that_had_ended(conn: psycopg.Connection) 
     assert not any(i.startswith("CON-1001-A2#") for i in ids(conn, "price", date(2026, 2, 1), k=50))
 
 
+def test_a_search_by_words_alone_calls_no_embedding_model(
+    conn: psycopg.Connection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(texts: list[str]) -> list[list[float]]:
+        raise AssertionError("embedded")
+
+    monkeypatch.setattr("overbilling.retrieval.embed", refuse)
+
+    assert "CON-1001#2.1" in ids(conn, "PK-CTN-430", date(2025, 3, 1), vectors=False)
+
+
 def test_search_stays_inside_the_supplier(conn: psycopg.Connection) -> None:
     hits = search_clauses(
         conn, supplier_id="SUP-02", query="PK-CTN-430 carton", as_of=date(2025, 7, 1), k=50

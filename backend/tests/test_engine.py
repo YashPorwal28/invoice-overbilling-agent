@@ -5,7 +5,14 @@ from typing import Any
 
 import pytest
 
-from overbilling.engine import CaseFile, assess, decide, quote_is_verbatim
+from overbilling.engine import (
+    CaseFile,
+    assess,
+    decide,
+    fee_key,
+    is_freight,
+    quote_is_verbatim,
+)
 from overbilling.models import (
     AmbiguousTerm,
     Assessment,
@@ -24,6 +31,7 @@ from overbilling.models import (
     LineKind,
     PastInvoice,
     PurchaseOrder,
+    PurchaseOrderLine,
     Rule,
     Surcharge,
     Tier,
@@ -124,7 +132,16 @@ def invoice(*lines: InvoiceLine, **kw: Any) -> Invoice:
 
 
 ORDER = PurchaseOrder(
-    id="PO-1", supplier_id="SUP-1", contract_id="CON-1", order_date=date(2026, 6, 1), lines=[]
+    id="PO-1",
+    supplier_id="SUP-1",
+    contract_id="CON-1",
+    order_date=date(2026, 6, 1),
+    lines=[
+        PurchaseOrderLine(
+            line_no=n, sku=sku, description=f"Item {sku}", quantity=D(1), unit_price=D(1)
+        )
+        for n, sku in enumerate(("A", "B", "H", "S0", "S1", "S2", "S3", "S4"), 1)
+    ],
 )
 
 
@@ -231,6 +248,10 @@ def test_price_and_quantity_on_one_line_add_up() -> None:
     quantity = result.findings[1]
     assert quantity.clause_id is None
     assert quantity.record_ids == ["PO-1", "DEL-1", "DEL-2", "PAST-INV-1"]
+    assert (quantity.calculation[0].expression, quantity.calculation[0].result) == (
+        "100 - 30",
+        D("70"),
+    )
     assert result.expected == D("700.00")
 
 
@@ -253,6 +274,7 @@ def test_lines_of_one_sku_share_delivery_tier_and_cap() -> None:
         (ErrorType.QUANTITY_ABOVE_DELIVERY, 2, D("90.00")),
         (ErrorType.OVER_CAP, 2, D("90.00")),
     ]
+    assert result.findings[1].calculation[0].expression == "900.00 - 540.00"
     assert result.expected == D("900.00")
 
 
@@ -331,7 +353,7 @@ def test_discount_applies_from_the_threshold(quantity: str, given: str, short: s
 
 
 @pytest.mark.parametrize(
-    ("given", "shortfall", "overbilled"), [(None, "110.00", "200.00"), ("110.00", None, "90.00")]
+    ("given", "shortfall", "overbilled"), [(None, "100.00", "200.00"), ("110.00", None, "90.00")]
 )
 def test_price_error_under_a_discount_is_netted_exactly(
     given: str | None, shortfall: str | None, overbilled: str
@@ -582,16 +604,221 @@ def test_findings_reconcile_with_billed_minus_expected_on_random_invoices() -> N
             allowed.append(min(received * min(price, billed_price), cap))
         billed_goods = sum((line.amount for line in lines), D(0))
         expected_goods = sum(allowed, D(0))
-        met = billed_goods >= 500
-        owed = cents(billed_goods * percent / 100) if met else D(0)
-        given = rng.choice([D(0), owed])
+        on_billed = cents(billed_goods * percent / 100)
+        on_expected = cents(expected_goods * percent / 100)
+        given = rng.choice([D(0), on_billed]) if billed_goods >= 500 else D(0)
         if given:
             lines.append(discount(str(given)))
         result = check(c, invoice(*lines), case(delivery(1, **delivered)))
 
-        short = owed - given
-        lost = owed - (cents(expected_goods * percent / 100) if met else D(0))
+        due = on_expected if expected_goods >= 500 else D(0)
+        short = due - given if due - given > D("0.01") else D(0)
+        allowed_discount = due
+        if not short:
+            allowed_discount = max(min(due, given), given - (on_billed - on_expected))
         on_lines = sum((f.overbilled for f in result.findings if f.line_no), D(0))
         assert on_lines == billed_goods - expected_goods
-        assert result.overbilled == on_lines + short - lost
+        assert result.overbilled == billed_goods - given - (expected_goods - allowed_discount)
         assert result.overbilled >= 0
+        if short:
+            assert result.overbilled == on_lines + short
+
+
+@pytest.mark.parametrize(
+    ("contract_price", "billed_price", "quantity", "expected"),
+    [
+        # 990 is owed, short of the 1000 threshold
+        ("9.90", "10.10", "100", [(ErrorType.WRONG_UNIT_PRICE, 1, D("20.00"))]),
+        (
+            "10.00",
+            "11.00",
+            "200",
+            [
+                (ErrorType.WRONG_UNIT_PRICE, 1, D("200.00")),
+                (ErrorType.MISSED_DISCOUNT, None, D("100.00")),
+            ],
+        ),
+    ],
+)
+def test_discount_is_judged_on_the_goods_actually_owed(
+    contract_price: str,
+    billed_price: str,
+    quantity: str,
+    expected: list[tuple[ErrorType, int | None, Decimal]],
+) -> None:
+    c = Contract()
+    c.price("A", contract_price)
+    c.add(Discount, percent=D(5), min_goods_subtotal=D("1000"))
+    bill = invoice(goods("A", quantity, billed_price))
+    result = check(c, bill, case(delivery(A=quantity)))
+    assert found(result) == expected
+    assert result.overbilled == sum(f.overbilled for f in result.findings)
+
+
+def test_free_freight_is_judged_on_the_goods_actually_owed() -> None:
+    c = Contract()
+    c.price("A", "9.90")
+    c.add(Freight, max_amount=D("40"), free_from_goods_subtotal=D("1000"))
+    bill = invoice(goods("A", "100", "10.10"), fee("Freight", "40.00"))
+    assert check(c, bill, case(delivery(A="100"))).overbilled == D("20.00")
+
+
+def test_percentage_fee_is_limited_by_the_goods_actually_owed() -> None:
+    c = Contract()
+    c.price("A", "10.00")
+    c.add(Surcharge, name="Fuel surcharge", max_percent_of_goods=D(10))
+    bill = invoice(goods("A", "100", "11.00"), fee("Fuel surcharge", "110.00"))
+    result = check(c, bill, case(delivery(A="100")))
+    assert [f.overbilled for f in result.findings] == [D("100.00"), D("10.00")]
+    assert result.overbilled == D("110.00")
+
+
+def test_a_fee_that_only_mentions_delivery_is_not_freight() -> None:
+    c = Contract()
+    c.price("A", "10.00")
+    c.add(FeeExclusion)
+    c.add(Freight, max_amount=D("40"))
+    c.add(Surcharge, name="Delivery fuel surcharge", max_amount=D("30"))
+    bill = invoice(
+        goods("A", "1", "10.00"),
+        fee("Delivery insurance", "40.00"),
+        fee("Delivery administration fee", "40.00"),
+        fee("Pallet handling and delivery", "40.00"),
+        fee("Delivery fuel surcharge", "25.00"),
+        fee("Standard delivery to site", "40.00"),
+    )
+    result = check(c, bill, case(delivery(A="1")))
+    assert [(f.line_no, f.overbilled) for f in result.findings] == [
+        (2, D("40.00")),
+        (3, D("40.00")),
+        (4, D("40.00")),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("description", "over"),
+    [
+        ("Fuel surcharge (3%)", "3.00"),
+        ("Fuel charge", "3.00"),
+        ("Levy of the fuel at 2.5%", "3.00"),
+        ("Fuel surcharge administration", "8.00"),
+    ],
+)
+def test_surcharge_names_match_on_their_distinctive_words(description: str, over: str) -> None:
+    c = Contract()
+    c.price("A", "10.00")
+    exclusion = c.add(FeeExclusion)
+    fuel = c.add(Surcharge, name="fuel surcharge", max_amount=D("5"))
+    bill = invoice(goods("A", "1", "10.00"), fee(description, "8.00"))
+    result = check(c, bill, case(delivery(A="1")))
+    assert [(f.overbilled, f.clause_id) for f in result.findings] == [
+        (D(over), fuel if over == "3.00" else exclusion)
+    ]
+
+
+def test_without_delivery_records_a_renumbered_repeat_is_only_a_question() -> None:
+    c = Contract()
+    c.price("A", "10.00")
+    bill = invoice(goods("A", "10", "10.00"))
+    result = check(c, bill, case(past_invoices=[past(bill)]))
+    assert (result.findings, codes(result)) == ([], ["no_delivery_record"])
+
+
+@pytest.mark.parametrize(("quantity", "over"), [("12", "0"), ("13", "10.00")])
+def test_credit_line_frees_delivered_quantity(quantity: str, over: str) -> None:
+    c = Contract()
+    c.price("A", "10.00")
+    bill = invoice(goods("A", quantity, "10.00"), goods("A", "-2", "10.00"))
+    assert check(c, bill, case(delivery(A="10"))).overbilled == D(over)
+
+
+@pytest.mark.parametrize("tax", ["10.00", "9.00"])
+def test_understated_subtotal_with_a_correct_total_is_not_a_finding(tax: str) -> None:
+    c = Contract()
+    c.price("A", "10.00")
+    bill = invoice(
+        goods("A", "10", "10.00"),
+        subtotal=D("90.00"),
+        tax_rate_percent=D(10),
+        tax=D(tax),
+        total=D("110.00"),
+    )
+    assert check(c, bill, case(delivery(A="10"))).findings == []
+
+
+@pytest.mark.parametrize(
+    "wording", ["Return credit", "Credit for damaged goods", "Goodwill credit"]
+)
+def test_a_credit_does_not_stand_in_for_the_contract_discount(wording: str) -> None:
+    contract = Contract()
+    contract.price("A", "10.00")
+    contract.add(Discount, percent=D("5"), min_goods_subtotal=D("1000"))
+    credit = discount("60.00").model_copy(update={"description": wording})
+    result = check(contract, invoice(goods("A", "120", "10.00"), credit), case(delivery(A="120")))
+    assert found(result) == [(ErrorType.MISSED_DISCOUNT, None, D("60.00"))]
+
+
+@pytest.mark.parametrize("wording", ["Volume rebate", "Settlement allowance", "Less 5%"])
+def test_a_deduction_worded_as_a_discount_counts(wording: str) -> None:
+    contract = Contract()
+    contract.price("A", "10.00")
+    contract.add(Discount, percent=D("5"), min_goods_subtotal=D("1000"))
+    given = discount("60.00").model_copy(update={"description": wording})
+    result = check(contract, invoice(goods("A", "120", "10.00"), given), case(delivery(A="120")))
+    assert found(result) == []
+
+
+@pytest.mark.parametrize(
+    "description",
+    [
+        "Haulage",
+        "Transport charge",
+        "Postage",
+        "Carriage and packing",
+        "Shipping & handling",
+        "Courier fee",
+        "Express delivery",
+        "Freight PO-4471",
+    ],
+)
+def test_other_names_for_freight_are_held_to_the_freight_limit(description: str) -> None:
+    assert is_freight(description)
+
+
+@pytest.mark.parametrize(
+    "description",
+    ["Delivery insurance", "Delivery administration fee", "Pallet handling and delivery"],
+)
+def test_a_fee_that_is_more_than_freight_is_not_freight(description: str) -> None:
+    assert not is_freight(description)
+
+
+def test_months_years_and_references_do_not_change_which_fee_it_is() -> None:
+    assert fee_key("Fuel surcharge March 2026") == fee_key("Fuel charge")
+    assert fee_key("Fuel surcharge PO-4471") == fee_key("Fuel surcharge")
+
+
+def test_questions_about_terms_read_as_sentences() -> None:
+    c = Contract()
+    c.add(AmbiguousTerm, affects="price", sku="A", reason="No unit price is stated.")
+    c.price("B", "10.00")
+    c.price("B", "11.00")
+    bill = invoice(goods("A", "1", "10.00"), goods("B", "1", "10.00"))
+    result = check(c, bill, case(delivery(A="1", B="1")))
+
+    assert [q.detail for q in result.open_questions] == [
+        "The price term for A is ambiguous: no unit price is stated.",
+        "Clauses of equal rank give different values for the price term for B.",
+    ]
+
+
+def test_an_item_the_order_does_not_list_is_a_question_not_an_undelivered_quantity() -> None:
+    c = Contract()
+    c.price("C", "10.00")
+    result = check(c, invoice(goods("C", "5", "12.00", "70.00")), case(delivery(A="5")))
+
+    assert found(result) == [
+        (ErrorType.ARITHMETIC_ERROR, 1, D("10.00")),
+        (ErrorType.WRONG_UNIT_PRICE, 1, D("10.00")),
+    ]
+    assert codes(result) == ["item_not_on_order"]
