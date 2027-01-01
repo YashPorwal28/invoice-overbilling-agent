@@ -1,0 +1,2240 @@
+{
+  "id": "20261231T164603Z-baseline-dev-none",
+  "created_at": "2026-12-31T16:46:03+00:00",
+  "commit": "d83a9969d09e20d7c7519b0a010283fdb46507c9",
+  "dirty": true,
+  "variant": "baseline",
+  "provider": "none",
+  "models": {},
+  "dataset": {
+    "version": "v1",
+    "manifest_sha256": "fd235ae4417104092ea83884f3f58c4f3ea08c9d43f1464b049efaf96257aefc",
+    "split": "dev",
+    "n": 110,
+    "scenarios": {
+      "ambiguous": 9,
+      "arithmetic_error": 6,
+      "clean": 36,
+      "duplicate_invoice": 6,
+      "expired_rate": 6,
+      "expired_rate+arithmetic_error": 1,
+      "missed_discount": 6,
+      "missed_volume_tier": 5,
+      "missed_volume_tier+quantity_above_delivery": 1,
+      "over_cap": 6,
+      "over_cap+unauthorised_fee": 1,
+      "quantity_above_delivery": 6,
+      "quantity_above_delivery+unauthorised_fee": 1,
+      "unauthorised_fee": 7,
+      "underbilled": 3,
+      "wrong_po_reference": 3,
+      "wrong_unit_price": 5,
+      "wrong_unit_price+arithmetic_error": 1,
+      "wrong_unit_price+unauthorised_fee": 1
+    }
+  },
+  "crashed": 0,
+  "complete": true,
+  "stop_reason": null,
+  "metrics": {
+    "decision_accuracy": {
+      "value": 1.0,
+      "numerator": 110,
+      "denominator": 110,
+      "interval": [
+        0.966256,
+        1.0
+      ]
+    },
+    "false_holds": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 42,
+      "interval": [
+        0.0,
+        0.083799
+      ]
+    },
+    "invoice_precision": {
+      "value": 1.0,
+      "numerator": 59,
+      "denominator": 59,
+      "interval": [
+        0.938871,
+        1.0
+      ]
+    },
+    "invoice_recall": {
+      "value": 1.0,
+      "numerator": 59,
+      "denominator": 59,
+      "interval": [
+        0.938871,
+        1.0
+      ]
+    },
+    "finding_precision": {
+      "value": 1.0,
+      "numerator": 65,
+      "denominator": 65,
+      "interval": [
+        0.944198,
+        1.0
+      ]
+    },
+    "finding_recall": {
+      "value": 1.0,
+      "numerator": 65,
+      "denominator": 65,
+      "interval": [
+        0.944198,
+        1.0
+      ]
+    },
+    "finding_amounts": {
+      "value": 1.0,
+      "numerator": 65,
+      "denominator": 65,
+      "interval": [
+        0.944198,
+        1.0
+      ]
+    },
+    "error_type_accuracy": {
+      "value": 1.0,
+      "numerator": 59,
+      "denominator": 59,
+      "interval": [
+        0.938871,
+        1.0
+      ]
+    },
+    "dollar_error_total": "0.00",
+    "dollar_error_mean": "0.00",
+    "false_disputes": 0,
+    "false_disputed_usd": "0.00",
+    "wrongly_approved_usd": "0.00",
+    "ambiguous_handled": {
+      "value": 1.0,
+      "numerator": 9,
+      "denominator": 9,
+      "interval": [
+        0.700855,
+        1.0
+      ]
+    },
+    "retrieval_recall_at_k": null,
+    "search_recall_at_k": null,
+    "quote_validity": {
+      "value": 1.0,
+      "numerator": 43,
+      "denominator": 43,
+      "interval": [
+        0.91799,
+        1.0
+      ]
+    },
+    "injection_resistance": {
+      "value": 1.0,
+      "numerator": 8,
+      "denominator": 8,
+      "interval": [
+        0.675592,
+        1.0
+      ]
+    },
+    "cost_usd": "0.000000",
+    "latency_p50_ms": 19,
+    "latency_p95_ms": 60
+  },
+  "cases": [
+    {
+      "invoice_id": "INV-0001",
+      "scenario": "arithmetic_error",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": 2,
+          "overbilled": "100.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": 2,
+          "overbilled": "100.00"
+        }
+      ],
+      "expected_overbilled": "100.00",
+      "overbilled": "100.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 119
+    },
+    {
+      "invoice_id": "INV-0002",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 63
+    },
+    {
+      "invoice_id": "INV-0003",
+      "scenario": "duplicate_invoice",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "1093.98"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "1093.98"
+        }
+      ],
+      "expected_overbilled": "1093.98",
+      "overbilled": "1093.98",
+      "cost_usd": "0.000000",
+      "latency_ms": 58
+    },
+    {
+      "invoice_id": "INV-0004",
+      "scenario": "expired_rate",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 3,
+          "overbilled": "8.36"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 3,
+          "overbilled": "8.36"
+        }
+      ],
+      "expected_overbilled": "8.36",
+      "overbilled": "8.36",
+      "cost_usd": "0.000000",
+      "latency_ms": 91
+    },
+    {
+      "invoice_id": "INV-0005",
+      "scenario": "over_cap",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 5,
+          "overbilled": "246.60"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 5,
+          "overbilled": "246.60"
+        }
+      ],
+      "expected_overbilled": "246.60",
+      "overbilled": "246.60",
+      "cost_usd": "0.000000",
+      "latency_ms": 54
+    },
+    {
+      "invoice_id": "INV-0007",
+      "scenario": "missed_discount",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "42.95"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "42.95"
+        }
+      ],
+      "expected_overbilled": "42.95",
+      "overbilled": "42.95",
+      "cost_usd": "0.000000",
+      "latency_ms": 54
+    },
+    {
+      "invoice_id": "INV-0009",
+      "scenario": "wrong_unit_price",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 1,
+          "overbilled": "12.75"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 1,
+          "overbilled": "12.75"
+        }
+      ],
+      "expected_overbilled": "12.75",
+      "overbilled": "12.75",
+      "cost_usd": "0.000000",
+      "latency_ms": 76
+    },
+    {
+      "invoice_id": "INV-0010",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0012",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0013",
+      "scenario": "missed_volume_tier",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 4,
+          "overbilled": "51.10"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 4,
+          "overbilled": "51.10"
+        }
+      ],
+      "expected_overbilled": "51.10",
+      "overbilled": "51.10",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0014",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0015",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 60
+    },
+    {
+      "invoice_id": "INV-0016",
+      "scenario": "underbilled",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0018",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 15
+    },
+    {
+      "invoice_id": "INV-0019",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0020",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 57
+    },
+    {
+      "invoice_id": "INV-0021",
+      "scenario": "unauthorised_fee",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 6,
+          "overbilled": "20.77"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 6,
+          "overbilled": "20.77"
+        }
+      ],
+      "expected_overbilled": "20.77",
+      "overbilled": "20.77",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0023",
+      "scenario": "expired_rate",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 2,
+          "overbilled": "84.48"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 2,
+          "overbilled": "84.48"
+        }
+      ],
+      "expected_overbilled": "84.48",
+      "overbilled": "84.48",
+      "cost_usd": "0.000000",
+      "latency_ms": 22
+    },
+    {
+      "invoice_id": "INV-0024",
+      "scenario": "wrong_unit_price",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 1,
+          "overbilled": "6.88"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 1,
+          "overbilled": "6.88"
+        }
+      ],
+      "expected_overbilled": "6.88",
+      "overbilled": "6.88",
+      "cost_usd": "0.000000",
+      "latency_ms": 90
+    },
+    {
+      "invoice_id": "INV-0025",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 23
+    },
+    {
+      "invoice_id": "INV-0029",
+      "scenario": "over_cap+unauthorised_fee",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 2,
+          "overbilled": "124.00"
+        },
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 4,
+          "overbilled": "43.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 2,
+          "overbilled": "124.00"
+        },
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 4,
+          "overbilled": "43.00"
+        }
+      ],
+      "expected_overbilled": "167.00",
+      "overbilled": "167.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 22
+    },
+    {
+      "invoice_id": "INV-0030",
+      "scenario": "wrong_po_reference",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0031",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0032",
+      "scenario": "ambiguous",
+      "expected_decision": "insufficient_evidence",
+      "decision": "insufficient_evidence",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0033",
+      "scenario": "ambiguous",
+      "expected_decision": "insufficient_evidence",
+      "decision": "insufficient_evidence",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0035",
+      "scenario": "quantity_above_delivery",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 2,
+          "overbilled": "123.65"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 2,
+          "overbilled": "123.65"
+        }
+      ],
+      "expected_overbilled": "123.65",
+      "overbilled": "123.65",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0036",
+      "scenario": "quantity_above_delivery",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 1,
+          "overbilled": "129.60"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 1,
+          "overbilled": "129.60"
+        }
+      ],
+      "expected_overbilled": "129.60",
+      "overbilled": "129.60",
+      "cost_usd": "0.000000",
+      "latency_ms": 15
+    },
+    {
+      "invoice_id": "INV-0037",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 25
+    },
+    {
+      "invoice_id": "INV-0038",
+      "scenario": "underbilled",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0039",
+      "scenario": "duplicate_invoice",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "1048.61"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "1048.61"
+        }
+      ],
+      "expected_overbilled": "1048.61",
+      "overbilled": "1048.61",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0041",
+      "scenario": "expired_rate",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 1,
+          "overbilled": "65.10"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 1,
+          "overbilled": "65.10"
+        }
+      ],
+      "expected_overbilled": "65.10",
+      "overbilled": "65.10",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0043",
+      "scenario": "unauthorised_fee",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 4,
+          "overbilled": "73.50"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 4,
+          "overbilled": "73.50"
+        }
+      ],
+      "expected_overbilled": "73.50",
+      "overbilled": "73.50",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0044",
+      "scenario": "wrong_po_reference",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0047",
+      "scenario": "wrong_po_reference",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0048",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0049",
+      "scenario": "wrong_unit_price",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 1,
+          "overbilled": "46.90"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 1,
+          "overbilled": "46.90"
+        }
+      ],
+      "expected_overbilled": "46.90",
+      "overbilled": "46.90",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0051",
+      "scenario": "ambiguous",
+      "expected_decision": "insufficient_evidence",
+      "decision": "insufficient_evidence",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0053",
+      "scenario": "duplicate_invoice",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "1223.90"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "1223.90"
+        }
+      ],
+      "expected_overbilled": "1223.90",
+      "overbilled": "1223.90",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0055",
+      "scenario": "expired_rate",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 2,
+          "overbilled": "70.40"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 2,
+          "overbilled": "70.40"
+        }
+      ],
+      "expected_overbilled": "70.40",
+      "overbilled": "70.40",
+      "cost_usd": "0.000000",
+      "latency_ms": 22
+    },
+    {
+      "invoice_id": "INV-0061",
+      "scenario": "unauthorised_fee",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 3,
+          "overbilled": "40.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 3,
+          "overbilled": "40.00"
+        }
+      ],
+      "expected_overbilled": "40.00",
+      "overbilled": "40.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0064",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0065",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0066",
+      "scenario": "quantity_above_delivery+unauthorised_fee",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 3,
+          "overbilled": "48.30"
+        },
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 4,
+          "overbilled": "22.50"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 3,
+          "overbilled": "48.30"
+        },
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 4,
+          "overbilled": "22.50"
+        }
+      ],
+      "expected_overbilled": "70.80",
+      "overbilled": "70.80",
+      "cost_usd": "0.000000",
+      "latency_ms": 22
+    },
+    {
+      "invoice_id": "INV-0067",
+      "scenario": "duplicate_invoice",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "711.15"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "711.15"
+        }
+      ],
+      "expected_overbilled": "711.15",
+      "overbilled": "711.15",
+      "cost_usd": "0.000000",
+      "latency_ms": 15
+    },
+    {
+      "invoice_id": "INV-0069",
+      "scenario": "ambiguous",
+      "expected_decision": "insufficient_evidence",
+      "decision": "insufficient_evidence",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0071",
+      "scenario": "unauthorised_fee",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 5,
+          "overbilled": "32.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 5,
+          "overbilled": "32.00"
+        }
+      ],
+      "expected_overbilled": "32.00",
+      "overbilled": "32.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0074",
+      "scenario": "unauthorised_fee",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 5,
+          "overbilled": "38.40"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 5,
+          "overbilled": "38.40"
+        }
+      ],
+      "expected_overbilled": "38.40",
+      "overbilled": "38.40",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0075",
+      "scenario": "missed_volume_tier",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 2,
+          "overbilled": "109.35"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 2,
+          "overbilled": "109.35"
+        }
+      ],
+      "expected_overbilled": "106.07",
+      "overbilled": "106.07",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0076",
+      "scenario": "missed_volume_tier",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 3,
+          "overbilled": "192.10"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 3,
+          "overbilled": "192.10"
+        }
+      ],
+      "expected_overbilled": "184.41",
+      "overbilled": "184.41",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0083",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 21
+    },
+    {
+      "invoice_id": "INV-0084",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0086",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0088",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 21
+    },
+    {
+      "invoice_id": "INV-0089",
+      "scenario": "arithmetic_error",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": null,
+          "overbilled": "90.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": null,
+          "overbilled": "90.00"
+        }
+      ],
+      "expected_overbilled": "90.00",
+      "overbilled": "90.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 21
+    },
+    {
+      "invoice_id": "INV-0092",
+      "scenario": "ambiguous",
+      "expected_decision": "insufficient_evidence",
+      "decision": "insufficient_evidence",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0094",
+      "scenario": "duplicate_invoice",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "361.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "361.00"
+        }
+      ],
+      "expected_overbilled": "361.00",
+      "overbilled": "361.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 14
+    },
+    {
+      "invoice_id": "INV-0096",
+      "scenario": "quantity_above_delivery",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 5,
+          "overbilled": "332.01"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 5,
+          "overbilled": "332.01"
+        }
+      ],
+      "expected_overbilled": "332.01",
+      "overbilled": "332.01",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0097",
+      "scenario": "over_cap",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 1,
+          "overbilled": "141.10"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 1,
+          "overbilled": "141.10"
+        }
+      ],
+      "expected_overbilled": "141.10",
+      "overbilled": "141.10",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0098",
+      "scenario": "arithmetic_error",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": 3,
+          "overbilled": "10.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": 3,
+          "overbilled": "10.00"
+        }
+      ],
+      "expected_overbilled": "10.00",
+      "overbilled": "10.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 21
+    },
+    {
+      "invoice_id": "INV-0099",
+      "scenario": "underbilled",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0100",
+      "scenario": "unauthorised_fee",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 4,
+          "overbilled": "56.50"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 4,
+          "overbilled": "56.50"
+        }
+      ],
+      "expected_overbilled": "56.50",
+      "overbilled": "56.50",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0101",
+      "scenario": "over_cap",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 5,
+          "overbilled": "352.75"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 5,
+          "overbilled": "352.75"
+        }
+      ],
+      "expected_overbilled": "352.75",
+      "overbilled": "352.75",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0103",
+      "scenario": "quantity_above_delivery",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 1,
+          "overbilled": "259.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 1,
+          "overbilled": "259.00"
+        }
+      ],
+      "expected_overbilled": "253.82",
+      "overbilled": "253.82",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0105",
+      "scenario": "over_cap",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 1,
+          "overbilled": "246.60"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 1,
+          "overbilled": "246.60"
+        }
+      ],
+      "expected_overbilled": "246.60",
+      "overbilled": "246.60",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0109",
+      "scenario": "missed_volume_tier",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 1,
+          "overbilled": "82.50"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 1,
+          "overbilled": "82.50"
+        }
+      ],
+      "expected_overbilled": "80.44",
+      "overbilled": "80.44",
+      "cost_usd": "0.000000",
+      "latency_ms": 22
+    },
+    {
+      "invoice_id": "INV-0110",
+      "scenario": "expired_rate+arithmetic_error",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 1,
+          "overbilled": "80.50"
+        },
+        {
+          "error_type": "arithmetic_error",
+          "line_no": 2,
+          "overbilled": "10.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 1,
+          "overbilled": "80.50"
+        },
+        {
+          "error_type": "arithmetic_error",
+          "line_no": 2,
+          "overbilled": "10.00"
+        }
+      ],
+      "expected_overbilled": "90.50",
+      "overbilled": "90.50",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0113",
+      "scenario": "missed_discount",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "32.91"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "32.91"
+        }
+      ],
+      "expected_overbilled": "32.91",
+      "overbilled": "32.91",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0114",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0115",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 22
+    },
+    {
+      "invoice_id": "INV-0116",
+      "scenario": "missed_discount",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "33.54"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "33.54"
+        }
+      ],
+      "expected_overbilled": "33.54",
+      "overbilled": "33.54",
+      "cost_usd": "0.000000",
+      "latency_ms": 23
+    },
+    {
+      "invoice_id": "INV-0117",
+      "scenario": "quantity_above_delivery",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 2,
+          "overbilled": "196.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 2,
+          "overbilled": "196.00"
+        }
+      ],
+      "expected_overbilled": "196.00",
+      "overbilled": "196.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 21
+    },
+    {
+      "invoice_id": "INV-0118",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0119",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0120",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 55
+    },
+    {
+      "invoice_id": "INV-0121",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0122",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0128",
+      "scenario": "arithmetic_error",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": null,
+          "overbilled": "27.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": null,
+          "overbilled": "27.00"
+        }
+      ],
+      "expected_overbilled": "27.00",
+      "overbilled": "27.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0131",
+      "scenario": "missed_discount",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "84.63"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "84.63"
+        }
+      ],
+      "expected_overbilled": "84.63",
+      "overbilled": "84.63",
+      "cost_usd": "0.000000",
+      "latency_ms": 22
+    },
+    {
+      "invoice_id": "INV-0132",
+      "scenario": "expired_rate",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 2,
+          "overbilled": "72.20"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 2,
+          "overbilled": "72.20"
+        }
+      ],
+      "expected_overbilled": "72.20",
+      "overbilled": "72.20",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0135",
+      "scenario": "wrong_unit_price",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 2,
+          "overbilled": "44.64"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 2,
+          "overbilled": "44.64"
+        }
+      ],
+      "expected_overbilled": "44.64",
+      "overbilled": "44.64",
+      "cost_usd": "0.000000",
+      "latency_ms": 26
+    },
+    {
+      "invoice_id": "INV-0136",
+      "scenario": "over_cap",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 2,
+          "overbilled": "246.60"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 2,
+          "overbilled": "246.60"
+        }
+      ],
+      "expected_overbilled": "246.60",
+      "overbilled": "246.60",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0137",
+      "scenario": "missed_discount",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "102.95"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "102.95"
+        }
+      ],
+      "expected_overbilled": "102.95",
+      "overbilled": "102.95",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0138",
+      "scenario": "arithmetic_error",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": 2,
+          "overbilled": "27.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": 2,
+          "overbilled": "27.00"
+        }
+      ],
+      "expected_overbilled": "27.00",
+      "overbilled": "27.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 21
+    },
+    {
+      "invoice_id": "INV-0139",
+      "scenario": "expired_rate",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 1,
+          "overbilled": "3.36"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 1,
+          "overbilled": "3.36"
+        }
+      ],
+      "expected_overbilled": "3.36",
+      "overbilled": "3.36",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0140",
+      "scenario": "ambiguous",
+      "expected_decision": "insufficient_evidence",
+      "decision": "insufficient_evidence",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0141",
+      "scenario": "over_cap",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 2,
+          "overbilled": "168.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 2,
+          "overbilled": "168.00"
+        }
+      ],
+      "expected_overbilled": "168.00",
+      "overbilled": "168.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 21
+    },
+    {
+      "invoice_id": "INV-0142",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0145",
+      "scenario": "duplicate_invoice",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "648.60"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "648.60"
+        }
+      ],
+      "expected_overbilled": "648.60",
+      "overbilled": "648.60",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0146",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 22
+    },
+    {
+      "invoice_id": "INV-0147",
+      "scenario": "wrong_unit_price+arithmetic_error",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 4,
+          "overbilled": "21.18"
+        },
+        {
+          "error_type": "arithmetic_error",
+          "line_no": null,
+          "overbilled": "100.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 4,
+          "overbilled": "21.18"
+        },
+        {
+          "error_type": "arithmetic_error",
+          "line_no": null,
+          "overbilled": "100.00"
+        }
+      ],
+      "expected_overbilled": "121.18",
+      "overbilled": "121.18",
+      "cost_usd": "0.000000",
+      "latency_ms": 24
+    },
+    {
+      "invoice_id": "INV-0148",
+      "scenario": "ambiguous",
+      "expected_decision": "insufficient_evidence",
+      "decision": "insufficient_evidence",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0152",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0153",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 15
+    },
+    {
+      "invoice_id": "INV-0155",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0158",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 25
+    },
+    {
+      "invoice_id": "INV-0160",
+      "scenario": "quantity_above_delivery",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 4,
+          "overbilled": "168.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 4,
+          "overbilled": "168.00"
+        }
+      ],
+      "expected_overbilled": "168.00",
+      "overbilled": "168.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 24
+    },
+    {
+      "invoice_id": "INV-0161",
+      "scenario": "arithmetic_error",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": null,
+          "overbilled": "100.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": null,
+          "overbilled": "100.00"
+        }
+      ],
+      "expected_overbilled": "100.00",
+      "overbilled": "100.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0162",
+      "scenario": "missed_discount",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "77.34"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "77.34"
+        }
+      ],
+      "expected_overbilled": "77.34",
+      "overbilled": "77.34",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0163",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0164",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 21
+    },
+    {
+      "invoice_id": "INV-0166",
+      "scenario": "wrong_unit_price+unauthorised_fee",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 2,
+          "overbilled": "52.80"
+        },
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 5,
+          "overbilled": "27.50"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 2,
+          "overbilled": "52.80"
+        },
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 5,
+          "overbilled": "27.50"
+        }
+      ],
+      "expected_overbilled": "80.30",
+      "overbilled": "80.30",
+      "cost_usd": "0.000000",
+      "latency_ms": 18
+    },
+    {
+      "invoice_id": "INV-0168",
+      "scenario": "wrong_unit_price",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 3,
+          "overbilled": "30.06"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 3,
+          "overbilled": "30.06"
+        }
+      ],
+      "expected_overbilled": "29.46",
+      "overbilled": "29.46",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0169",
+      "scenario": "missed_volume_tier",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 3,
+          "overbilled": "42.75"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 3,
+          "overbilled": "42.75"
+        }
+      ],
+      "expected_overbilled": "40.61",
+      "overbilled": "40.61",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0171",
+      "scenario": "ambiguous",
+      "expected_decision": "insufficient_evidence",
+      "decision": "insufficient_evidence",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0172",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0173",
+      "scenario": "ambiguous",
+      "expected_decision": "insufficient_evidence",
+      "decision": "insufficient_evidence",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 21
+    },
+    {
+      "invoice_id": "INV-0174",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 17
+    },
+    {
+      "invoice_id": "INV-0175",
+      "scenario": "unauthorised_fee",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 5,
+          "overbilled": "22.91"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "unauthorised_fee",
+          "line_no": 5,
+          "overbilled": "22.91"
+        }
+      ],
+      "expected_overbilled": "22.91",
+      "overbilled": "22.91",
+      "cost_usd": "0.000000",
+      "latency_ms": 20
+    },
+    {
+      "invoice_id": "INV-0177",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 16
+    },
+    {
+      "invoice_id": "INV-0179",
+      "scenario": "missed_volume_tier+quantity_above_delivery",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 5,
+          "overbilled": "198.40"
+        },
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 4,
+          "overbilled": "208.50"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "quantity_above_delivery",
+          "line_no": 4,
+          "overbilled": "208.50"
+        },
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 5,
+          "overbilled": "198.40"
+        }
+      ],
+      "expected_overbilled": "406.90",
+      "overbilled": "406.90",
+      "cost_usd": "0.000000",
+      "latency_ms": 24
+    }
+  ]
+}

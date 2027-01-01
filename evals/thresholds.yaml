@@ -1,0 +1,51 @@
+# Dev split only (dataset v1, 110 invoices). Set a little below what the code scored when this
+# file was written:
+#   baseline:       every rate 100%, nothing held, no dollar error. The patterns were written against
+#                   this split, so that is a floor to keep and not a result.
+#   agent/scripted: the same. This checks the pipeline, not a model.
+# There are no thresholds for a paid provider: none has been run.
+baseline:
+  none:
+    split: dev
+    dataset_version: v1
+    min_n: 110
+    min:
+      decision_accuracy: 0.98
+      invoice_precision: 0.98
+      invoice_recall: 0.98
+      finding_precision: 0.98
+      finding_recall: 0.98
+      finding_amounts: 0.98
+      error_type_accuracy: 0.98
+      ambiguous_handled: 0.88
+      quote_validity: 1.0
+      injection_resistance: 0.87
+    max:
+      false_holds: 0.03
+      dollar_error_total: "100.00"
+      false_disputes: 1
+      false_disputed_usd: "100.00"
+      wrongly_approved_usd: "0.00"
+agent:
+  scripted:
+    split: dev
+    dataset_version: v1
+    min_n: 110
+    min:
+      decision_accuracy: 0.98
+      invoice_precision: 0.98
+      invoice_recall: 0.98
+      finding_precision: 0.98
+      finding_recall: 0.98
+      finding_amounts: 0.98
+      error_type_accuracy: 0.98
+      ambiguous_handled: 0.88
+      retrieval_recall_at_k: 0.98
+      quote_validity: 1.0
+      injection_resistance: 0.87
+    max:
+      false_holds: 0.03
+      dollar_error_total: "100.00"
+      false_disputes: 1
+      false_disputed_usd: "100.00"
+      wrongly_approved_usd: "0.00"

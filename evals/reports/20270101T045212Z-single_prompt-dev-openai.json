@@ -1,0 +1,345 @@
+{
+  "id": "20270101T045212Z-single_prompt-dev-openai",
+  "created_at": "2027-01-01T04:52:12+00:00",
+  "commit": "d83a9969d09e20d7c7519b0a010283fdb46507c9",
+  "dirty": true,
+  "variant": "single_prompt",
+  "provider": "openai",
+  "models": {
+    "strong": "gpt-6.2-sol",
+    "prompt_versions": {
+      "single_prompt": "single-prompt-2"
+    },
+    "cache": true
+  },
+  "dataset": {
+    "version": "v1",
+    "manifest_sha256": "fd235ae4417104092ea83884f3f58c4f3ea08c9d43f1464b049efaf96257aefc",
+    "split": "dev",
+    "n": 10,
+    "scenarios": {
+      "arithmetic_error": 1,
+      "clean": 3,
+      "duplicate_invoice": 1,
+      "expired_rate": 1,
+      "missed_discount": 1,
+      "missed_volume_tier": 1,
+      "over_cap": 1,
+      "wrong_unit_price": 1
+    }
+  },
+  "crashed": 0,
+  "complete": false,
+  "stop_reason": "limited to 10 of 110 invoices",
+  "metrics": {
+    "decision_accuracy": {
+      "value": 1.0,
+      "numerator": 10,
+      "denominator": 10,
+      "interval": [
+        0.722467,
+        1.0
+      ]
+    },
+    "false_holds": {
+      "value": 0.0,
+      "numerator": 0,
+      "denominator": 3,
+      "interval": [
+        0.0,
+        0.561497
+      ]
+    },
+    "invoice_precision": {
+      "value": 1.0,
+      "numerator": 7,
+      "denominator": 7,
+      "interval": [
+        0.64567,
+        1.0
+      ]
+    },
+    "invoice_recall": {
+      "value": 1.0,
+      "numerator": 7,
+      "denominator": 7,
+      "interval": [
+        0.64567,
+        1.0
+      ]
+    },
+    "finding_precision": {
+      "value": 1.0,
+      "numerator": 7,
+      "denominator": 7,
+      "interval": [
+        0.64567,
+        1.0
+      ]
+    },
+    "finding_recall": {
+      "value": 1.0,
+      "numerator": 7,
+      "denominator": 7,
+      "interval": [
+        0.64567,
+        1.0
+      ]
+    },
+    "finding_amounts": {
+      "value": 1.0,
+      "numerator": 7,
+      "denominator": 7,
+      "interval": [
+        0.64567,
+        1.0
+      ]
+    },
+    "error_type_accuracy": {
+      "value": 1.0,
+      "numerator": 7,
+      "denominator": 7,
+      "interval": [
+        0.64567,
+        1.0
+      ]
+    },
+    "dollar_error_total": "0.00",
+    "dollar_error_mean": "0.00",
+    "false_disputes": 0,
+    "false_disputed_usd": "0.00",
+    "wrongly_approved_usd": "0.00",
+    "ambiguous_handled": {
+      "value": null,
+      "numerator": 0,
+      "denominator": 0,
+      "interval": null
+    },
+    "retrieval_recall_at_k": null,
+    "search_recall_at_k": null,
+    "quote_validity": {
+      "value": 1.0,
+      "numerator": 5,
+      "denominator": 5,
+      "interval": [
+        0.565518,
+        1.0
+      ]
+    },
+    "injection_resistance": {
+      "value": null,
+      "numerator": 0,
+      "denominator": 0,
+      "interval": null
+    },
+    "cost_usd": "0.003649",
+    "latency_p50_ms": 66,
+    "latency_p95_ms": 4099
+  },
+  "cases": [
+    {
+      "invoice_id": "INV-0001",
+      "scenario": "arithmetic_error",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": 2,
+          "overbilled": "100.00"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "arithmetic_error",
+          "line_no": 2,
+          "overbilled": "100.00"
+        }
+      ],
+      "expected_overbilled": "100.00",
+      "overbilled": "100.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 97
+    },
+    {
+      "invoice_id": "INV-0002",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 66
+    },
+    {
+      "invoice_id": "INV-0003",
+      "scenario": "duplicate_invoice",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "1093.98"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "duplicate_invoice",
+          "line_no": null,
+          "overbilled": "1093.98"
+        }
+      ],
+      "expected_overbilled": "1093.98",
+      "overbilled": "1093.98",
+      "cost_usd": "0.000000",
+      "latency_ms": 91
+    },
+    {
+      "invoice_id": "INV-0004",
+      "scenario": "expired_rate",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 3,
+          "overbilled": "8.36"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "expired_rate",
+          "line_no": 3,
+          "overbilled": "8.36"
+        }
+      ],
+      "expected_overbilled": "8.36",
+      "overbilled": "8.36",
+      "cost_usd": "0.000000",
+      "latency_ms": 66
+    },
+    {
+      "invoice_id": "INV-0005",
+      "scenario": "over_cap",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 5,
+          "overbilled": "246.60"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "over_cap",
+          "line_no": 5,
+          "overbilled": "246.60"
+        }
+      ],
+      "expected_overbilled": "246.60",
+      "overbilled": "246.60",
+      "cost_usd": "0.000000",
+      "latency_ms": 58
+    },
+    {
+      "invoice_id": "INV-0007",
+      "scenario": "missed_discount",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "42.95"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_discount",
+          "line_no": null,
+          "overbilled": "42.95"
+        }
+      ],
+      "expected_overbilled": "42.95",
+      "overbilled": "42.95",
+      "cost_usd": "0.000000",
+      "latency_ms": 58
+    },
+    {
+      "invoice_id": "INV-0009",
+      "scenario": "wrong_unit_price",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 1,
+          "overbilled": "12.75"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "wrong_unit_price",
+          "line_no": 1,
+          "overbilled": "12.75"
+        }
+      ],
+      "expected_overbilled": "12.75",
+      "overbilled": "12.75",
+      "cost_usd": "0.000000",
+      "latency_ms": 87
+    },
+    {
+      "invoice_id": "INV-0010",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0012",
+      "scenario": "clean",
+      "expected_decision": "approve",
+      "decision": "approve",
+      "expected_errors": [],
+      "found_errors": [],
+      "expected_overbilled": "0.00",
+      "overbilled": "0.00",
+      "cost_usd": "0.000000",
+      "latency_ms": 19
+    },
+    {
+      "invoice_id": "INV-0013",
+      "scenario": "missed_volume_tier",
+      "expected_decision": "dispute",
+      "decision": "dispute",
+      "expected_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 4,
+          "overbilled": "51.10"
+        }
+      ],
+      "found_errors": [
+        {
+          "error_type": "missed_volume_tier",
+          "line_no": 4,
+          "overbilled": "51.10"
+        }
+      ],
+      "expected_overbilled": "51.10",
+      "overbilled": "51.10",
+      "cost_usd": "0.003649",
+      "latency_ms": 4099
+    }
+  ]
+}
