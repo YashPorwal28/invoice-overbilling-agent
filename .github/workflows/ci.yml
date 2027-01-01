@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: overbilling
+          POSTGRES_PASSWORD: overbilling
+          POSTGRES_DB: overbilling
+        ports:
+          - 5541:5432
+        options: >-
+          --health-cmd "pg_isready -U overbilling -d overbilling"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy src
+      - run: uv run pytest
+      - run: uv run overbilling seed
+      - name: Evaluate on the dev split
+        run: |
+          uv run overbilling eval --variant baseline --split dev --out "$RUNNER_TEMP/baseline.json"
+          uv run overbilling eval --variant agent --split dev --out "$RUNNER_TEMP/agent.json"
+      - name: Gate both reports
+        run: |
+          uv run overbilling gate --report "$RUNNER_TEMP/baseline.json"
+          uv run overbilling gate --report "$RUNNER_TEMP/agent.json"
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose config --quiet
+      - run: docker compose build

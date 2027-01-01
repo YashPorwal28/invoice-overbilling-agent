@@ -1,5 +1,16 @@
 name: overbilling
 
+x-backend: &backend
+  image: overbilling-api
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    # inside the network the database is db:5432, whatever .env says for local development
+    DATABASE_URL: postgresql://overbilling:overbilling@db:5432/overbilling
+    DATABASE_RO_URL: postgresql://overbilling_ro:overbilling_ro@db:5432/overbilling
+  mem_limit: 768m
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -12,11 +23,56 @@ services:
     volumes:
       - db:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U overbilling -d overbilling"]
+      # over TCP: the server that initialises a new volume listens only on its socket
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U overbilling -d overbilling"]
       interval: 5s
       timeout: 3s
       retries: 20
+    restart: unless-stopped
     mem_limit: 512m
+
+  # Loads the dataset and, without a model key, checks 30 invoices so the queue has content.
+  seed:
+    <<: *backend
+    pull_policy: never
+    command: ["sh", "-c", "overbilling seed && overbilling demo-checks --limit 30"]
+    healthcheck:
+      disable: true
+    restart: on-failure:3
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    ports:
+      - "127.0.0.1:8101:8101"
+    volumes:
+      - uploads:/app/var/uploads
+      - ./evals:/app/evals:ro
+    restart: unless-stopped
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+  web:
+    image: overbilling-web
+    build: ./frontend
+    environment:
+      API_URL: http://api:8101
+      API_TOKEN: ${API_TOKEN:-}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost:3101,127.0.0.1:3101}
+    ports:
+      - "127.0.0.1:3101:3101"
+    restart: unless-stopped
+    mem_limit: 384m
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   db:
+  uploads:

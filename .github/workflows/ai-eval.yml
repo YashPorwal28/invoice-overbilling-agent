@@ -1,0 +1,66 @@
+# Costs money. Runs only when started by hand, with the OPENAI_API_KEY repository secret.
+name: AI eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: What to measure
+        type: choice
+        options: [agent, single_prompt]
+        default: agent
+      limit:
+        description: How many development invoices, from the first
+        type: string
+        default: "10"
+      max_cost_usd:
+        description: Stop before spending more than this (USD)
+        type: string
+        default: "0.50"
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: overbilling
+          POSTGRES_PASSWORD: overbilling
+          POSTGRES_DB: overbilling
+        ports:
+          - 5541:5432
+        options: >-
+          --health-cmd "pg_isready -U overbilling -d overbilling"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Seed and run the eval
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          VARIANT: ${{ inputs.variant }}
+          LIMIT: ${{ inputs.limit }}
+          MAX_COST_USD: ${{ inputs.max_cost_usd }}
+        run: |
+          test -n "$OPENAI_API_KEY" || { echo "::error::Add OPENAI_API_KEY under Settings, Secrets and variables, Actions."; exit 1; }
+          uv run overbilling seed
+          uv run overbilling eval --variant "$VARIANT" --split dev --limit "$LIMIT" \
+            --max-cost-usd "$MAX_COST_USD" --out "$RUNNER_TEMP/report.json"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-eval-${{ inputs.variant }}
+          path: ${{ runner.temp }}/report.json

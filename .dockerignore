@@ -1,0 +1,10 @@
+# Only what backend/Dockerfile copies; .env and everything else stays out.
+*
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/src
+!config
+!data/v1
+data/v1/truth
+**/__pycache__
+**/.DS_Store
